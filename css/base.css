@@ -1,0 +1,67 @@
+:root {
+  /* main */
+  --navy: #0b2559;          /* hero, nav, dark cards, dark buttons text */
+  --blue: #1565d8;          /* small labels, active nav item, numbers */
+  --light-blue: #7cc8ff;    /* labels on dark backgrounds */
+  --yellow: #f6b600;        /* main "Qeydiyyat" buttons */
+  --yellow-light: #ffc93c;  /* countdown numbers, "recommended" border/badge */
+
+  /* text */
+  --heading: #0f1b3d;       /* big section titles */
+  --text: #4a5778;          /* normal paragraph text */
+  --text-dark: #33415f;     /* menu items, small text */
+  --text-muted: #5a6785;    /* tiny labels (SAAT, DƏQİQƏ) */
+  --text-on-dark: #b9c8e6;  /* paragraph text on navy */
+  --text-on-dark-2: #c9d6ef;
+
+  /* backgrounds */
+  --page-bg: #f5f7fb;       /* page background, small grey boxes */
+  --soft-blue-bg: #eef3fc;  /* countdown boxes */
+  --white: #ffffff;
+  --border: #e3eaf6;        /* thin divider lines */
+
+  /* badges */
+  --badge-blue-bg: #e7f0ff;  /* Qeydiyyat section */
+  --badge-green-bg: #e6f6ea; /* Qeydiyyat section */
+  --badge-green-text: #1e8a3c; /* Qeydiyyat section */
+
+  /* fonts */
+  --font-heading: "Montserrat", sans-serif;  /* titles, big numbers */
+  --font-body: "Inter", sans-serif;          /* everything else */
+
+  /* corners */
+  --radius-card: 28px;      /*Bootcamp haqqında and Qeydiyyat section */
+  --radius-box: 36px;       /* big dark section box (Qeydiyyat) */
+  --radius-small: 14px;    /* countdown (23 GÜN, 04 SAAT...)*/
+  --radius-pill: 999px;     /* all buttons, badges */
+
+  /* shadow */
+  --shadow-card: 0 14px 40px rgba(10, 36, 89, 0.25); /*white countdown card in the hero */
+}
+/* ---------- 2. Reset ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--page-bg);
+  line-height: 1.5;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
