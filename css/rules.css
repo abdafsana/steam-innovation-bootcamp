@@ -1,0 +1,175 @@
+/* ---------- Rules page ---------- */
+
+/* sidebar + card */
+.rules-page {
+  padding: 80px 20px 120px;
+  background: var(--page-bg);
+}
+
+.rp-layout {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 38px;
+  align-items: start;
+  max-width: 1130px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.rp-side {
+  position: sticky;
+  top: 100px;
+  padding: 28px 16px 24px;
+  background: var(--navy);
+  border-radius: 26px;
+  color: var(--white);
+  box-shadow: 0 20px 40px rgba(11, 37, 89, 0.2);
+}
+
+.rp-side h2 {
+  padding: 0 12px;
+  font: 800 19px / 1.2 var(--font-heading);
+}
+
+.rp-nav {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.rp-nav a {
+  display: flex;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+
+.rp-nav a span { font: 900 14px / 1.5 var(--font-heading); }
+.rp-nav li:nth-child(1) span { color: #4ade80; }
+.rp-nav li:nth-child(2) span { color: #ff8a75; }
+.rp-nav li:nth-child(3) span { color: var(--light-blue); }
+.rp-nav li:nth-child(4) span { color: var(--yellow); }
+.rp-nav li:nth-child(5) span { color: #c4a1ff; }
+
+.rp-nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.rp-nav a.is-active { background: var(--blue); }
+
+.rp-help {
+  margin-top: 18px;
+  padding: 18px 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 14px;
+}
+
+.rp-help a {
+  display: block;
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--yellow);
+  border-radius: 999px;
+  color: var(--navy);
+  font-weight: 700;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.rp-help a:hover { transform: translateY(-2px); }
+
+.rp-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 720px;
+  padding: 32px 34px 24px;
+  background: var(--white);
+  border-radius: 26px;
+  box-shadow: 0 20px 40px rgba(11, 37, 89, 0.08);
+}
+
+.rp-panel[hidden] { display: none; }
+.rp-panel { animation: rp-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes rp-in {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+.rp-panel[data-color="green"]  { --c: #1f9d55; --c-bg: #e6f6ec; }
+.rp-panel[data-color="red"]    { --c: #e8452c; --c-bg: #fdeeea; }
+.rp-panel[data-color="blue"]   { --c: var(--blue); --c-bg: var(--soft-blue-bg); }
+.rp-panel[data-color="gold"]   { --c: #b07d00; --c-bg: #fdf5e1; }
+.rp-panel[data-color="purple"] { --c: #7c4ddb; --c-bg: #f1ebfd; }
+
+.rp-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e6ebf3;
+}
+
+.rp-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  aspect-ratio: 1;
+  background: var(--c-bg);
+  border-radius: 16px;
+  color: var(--c);
+}
+
+.rp-icon svg { width: 28px; height: 28px; }
+
+.rp-head h2 { font: 900 28px / 1.2 var(--font-heading); color: var(--heading); }
+.rp-head p { margin-top: 4px; color: var(--text); font-size: 15px; }
+
+.rp-list { list-style: none; }
+
+.rp-list li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  padding: 20px 18px;
+  border-bottom: 1px solid #e6ebf3;
+}
+
+.rp-no { font: 900 16px / 1.6 var(--font-heading); color: var(--c); }
+.rp-list h3 { color: var(--heading); font-size: 17px; font-weight: 700; }
+.rp-list p { margin-top: 6px; color: var(--text); font-size: 15px; line-height: 1.55; }
+
+.rp-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #e6ebf3;
+}
+
+.rp-pager button {
+  padding: 12px 20px;
+  border-radius: 999px;
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+  transition: background 0.3s ease, opacity 0.3s ease;
+}
+
+.rp-prev { background: none; border: 1.5px solid #d5ddea; color: var(--text); }
+.rp-next { background: var(--blue); border: 0; color: var(--white); }
+.rp-next:hover { background: var(--navy); }
+.rp-pager button:disabled { opacity: 0.4; cursor: default; }
+.rp-count { color: var(--heading); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .rp-layout { grid-template-columns: 1fr; }
+  .rp-side { position: static; }
+  .rp-card { min-height: 0; padding: 24px 18px 18px; }
+  .rp-list li { grid-template-columns: 44px 1fr; padding: 16px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-panel { animation: none; }
+}

@@ -480,3 +480,61 @@ if (topicsGrid) {
     });
   });
 }
+
+// ---------- Smooth scroll for navbar links ----------
+// a slow eased glide to the section instead of jumping straight there
+(function () {
+  const header = document.querySelector('.site-header');
+
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  function glideTo(target) {
+    const start = window.scrollY;
+    const offset = header ? header.offsetHeight + 10 : 0;
+    const end = target.getBoundingClientRect().top + start - offset;
+    const distance = end - start;
+    const duration = Math.min(1400, Math.max(700, Math.abs(distance) * 0.35));
+    let t0 = null;
+
+    if (reduceMotion) { window.scrollTo(0, end); return; }
+
+    function step(now) {
+      if (t0 === null) t0 = now;
+      const p = Math.min((now - t0) / duration, 1);
+      window.scrollTo(0, start + distance * ease(p));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const id = link.getAttribute('href');
+      if (id.length < 2) return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      glideTo(target);
+      history.pushState(null, '', id);
+
+      // highlight the clicked link in the navbar and close the mobile menu
+      if (link.closest('.nav-links')) {
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.toggle('active', a === link));
+        const menu = document.querySelector('.nav-menu');
+        const toggle = document.querySelector('.nav-toggle');
+        if (menu && menu.classList.contains('open')) {
+          menu.classList.remove('open');
+          if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+  });
+
+  // coming from another page (rules.html → index.html#agenda): glide after load
+  if (location.hash && document.querySelector(location.hash) && !document.querySelector(location.hash).matches(".rp-panel")) {
+    window.addEventListener('load', () => {
+      window.scrollTo(0, 0);
+      setTimeout(() => glideTo(document.querySelector(location.hash)), 150);
+    });
+  }
+})();

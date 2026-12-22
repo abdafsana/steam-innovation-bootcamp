@@ -1797,3 +1797,68 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .rule-card, .rules-strings path, .rule-card:hover .rule-floaters span { animation: none; }
 }
+
+/* ---------- Small page hero (rules, contact) ---------- */
+.mini-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate; /* keeps the orbiting hexagons above the navy background */
+  padding: 0 20px;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.mini-hero-inner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  max-width: 1130px;
+  min-height: 280px;
+  margin: 0 auto;
+}
+
+.mini-hero-text { align-self: center; }
+
+.page-crumbs { font-size: 14px; color: var(--text-on-dark); }
+.page-crumbs a { color: var(--text-on-dark); transition: color 0.3s ease; }
+.page-crumbs a:hover { color: var(--white); }
+.page-crumbs span { margin: 0 6px; opacity: 0.6; }
+.page-crumbs strong { color: var(--white); font-weight: 600; }
+
+.mini-hero-title {
+  margin-top: 14px;
+  font: 900 clamp(34px, 4.4vw, 58px) / 1.1 var(--font-heading);
+}
+
+/* white arch on the right with the small cube inside */
+.mini-arch {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 240px;
+  height: 250px;
+  background: var(--white);
+  border-radius: 120px 120px 0 0;
+  box-shadow: 0 0 60px rgba(124, 200, 255, 0.25);
+}
+
+.mini-arch .cube-scene { --size: 90px; width: 180px; height: 180px; }
+.mini-arch .cube-glow { width: 150px; opacity: 0.45; } /* softer, smaller light behind the small cube */
+
+/* same orbiting hexagons as the home hero, sized for the small arch */
+.mini-arch .orbit-1 { --size: 340px; }
+.mini-arch .orbit-2 { --size: 560px; }
+.mini-arch .orbit-3 { --size: 800px; }
+.mini-arch .hexagon { width: 26px; }
+
+.mini-hero-place { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--text-on-dark); font-size: 15px; }
+.mini-hero-place svg { width: 16px; height: 16px; }
+
+@media (max-width: 860px) {
+  .mini-arch { display: none; }
+  .mini-hero-inner { min-height: 200px; }
+}
+
