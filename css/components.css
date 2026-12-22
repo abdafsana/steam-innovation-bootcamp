@@ -1033,3 +1033,364 @@ html {
 @media (max-width: 480px) {
   .agenda-row { grid-template-columns: 1fr; gap: 4px; }
 }
+/* ---------- Topics (Problemini seç) ---------- */
+.topics {
+  padding: 40px 20px 120px;
+  background: var(--page-bg);
+}
+
+.topics-title { text-transform: none; }
+
+.topics-box {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 40px;
+  margin-top: 48px;
+  padding: 70px 60px;
+  border-radius: var(--radius-box);
+  isolation: isolate;
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* soft lights that drift slowly behind the content */
+.topics-box::before,
+.topics-box::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.topics-box::before {
+  top: -35%;
+  left: -15%;
+  background: radial-gradient(circle, rgba(21, 101, 216, 0.55), transparent 65%);
+  animation: light-drift-1 18s ease-in-out infinite alternate;
+}
+
+.topics-box::after {
+  bottom: -40%;
+  right: -15%;
+  background: radial-gradient(circle, rgba(124, 92, 240, 0.45), transparent 65%);
+  animation: light-drift-2 22s ease-in-out infinite alternate;
+}
+
+@keyframes light-drift-1 {
+  0%   { translate: 0 0; scale: 1; }
+  50%  { translate: 35% 25%; scale: 1.15; }
+  100% { translate: 70% 5%; scale: 0.95; }
+}
+
+@keyframes light-drift-2 {
+  0%   { translate: 0 0; scale: 1; }
+  50%  { translate: -40% -20%; scale: 1.1; }
+  100% { translate: -75% 5%; scale: 1; }
+}
+
+.topics-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  background: var(--yellow-light);
+  border-radius: var(--radius-pill);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.topics-heading {
+  margin-top: 22px;
+  font: 900 clamp(30px, 3vw, 44px) / 1.15 var(--font-heading);
+}
+
+.topics-steps {
+  list-style: none;
+  margin-top: 36px;
+}
+
+.topics-steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 30px;
+}
+
+/* dashed line joining the step hexagons */
+.topics-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 58px;
+  height: 26px;
+  border-left: 2px dashed rgba(255, 255, 255, 0.2);
+}
+
+.topics-steps strong { font-size: 18px; }
+.topics-steps p { margin-top: 4px; color: var(--text-on-dark); font-size: 15px; }
+
+.step-hex {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  aspect-ratio: 0.9;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color: var(--white);
+  font: 900 16px var(--font-heading);
+}
+
+.step-green  { background: #2faa4a; }
+.step-yellow { background: var(--yellow); color: var(--navy); }
+.step-blue   { background: #2d9cf0; }
+.step-red    { background: #e8452c; }
+
+/* honeycomb: rows of 5, every second row shifted by half a hexagon */
+.topics-board { perspective: 900px; }
+
+.hex-grid {
+  --w: 108px;
+  --gap: 8px;
+  display: grid;
+  justify-content: center;
+}
+
+.hex-row {
+  display: flex;
+  gap: var(--gap);
+  margin-top: calc(var(--w) * -0.26);
+}
+
+.hex-row:first-child { margin-top: 0; }
+.hex-row:nth-child(even) { margin-left: calc((var(--w) + var(--gap)) / 2); }
+
+/* the button only moves (lift, turn, pop); the inner body tilts with the mouse */
+.hex {
+  --c: #2faa4a;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 0.88;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--white);
+  cursor: pointer;
+  perspective: 500px;
+  transition: transform 0.9s var(--ease), filter 0.9s var(--ease), opacity 0.9s var(--ease);
+}
+
+.hex-body {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.6s var(--ease);
+}
+
+/* colored outline + dark middle, both hexagon-shaped */
+.hex-body::before,
+.hex-body::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.hex-body::before { inset: 0; background: var(--c); }
+.hex-body::after  { inset: 3px; background: color-mix(in srgb, var(--c) 18%, #14285a); transition: background 0.9s var(--ease); }
+
+.hex-num,
+.hex-mark {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.hex-num {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.hex-mark {
+  margin-top: 2px;
+  font: 900 24px / 1 var(--font-heading);
+  transition: transform 0.9s var(--ease);
+}
+
+/* filled hexagons: locked or the "lucky" one */
+.hex.is-filled .hex-body::after { background: var(--c); }
+.hex.is-lucky { color: var(--navy); }
+
+/* every hover: comes closer and glows in its own color */
+.hex:hover,
+.hex:focus-visible {
+  z-index: 2;
+  outline: none;
+  filter: drop-shadow(0 0 18px var(--c)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+}
+
+.hex:hover .hex-body::after { background: color-mix(in srgb, var(--c) 38%, #14285a); }
+.hex.is-filled:hover .hex-body::after { background: var(--c); }
+
+/* ...and each one moves its own way (set by data-fx in js) */
+.hex[data-fx="1"]:hover { transform: translateY(-12px) scale(1.16); }       /* floats up */
+.hex[data-fx="2"]:hover { transform: rotate(60deg) scale(1.14); }            /* turns one side */
+.hex[data-fx="3"]:hover { transform: scale(1.22); }                          /* pops forward */
+.hex[data-fx="4"]:hover { transform: rotate(-10deg) translateY(-6px) scale(1.15); } /* leans */
+.hex[data-fx="5"]:hover { transform: translateY(6px) scale(1.18); }          /* dips down */
+
+/* the question mark answers differently too */
+.hex[data-fx="1"]:hover .hex-mark { transform: translateY(-4px) scale(1.25); }
+.hex[data-fx="2"]:hover .hex-mark { transform: rotate(-60deg) scale(1.2); }  /* stays upright while the hexagon turns */
+.hex[data-fx="3"]:hover .hex-mark { transform: rotateY(360deg) scale(1.3); }
+.hex[data-fx="4"]:hover .hex-mark { animation: mark-wiggle 1.6s ease-in-out infinite; }
+.hex[data-fx="5"]:hover .hex-mark { animation: mark-bob 1.8s ease-in-out infinite; }
+.hex[data-fx="2"]:hover .hex-num { transform: rotate(-60deg); }
+.hex-num { transition: transform 0.9s var(--ease); }
+
+@keyframes mark-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1.2); }
+  25% { transform: rotate(-14deg) scale(1.2); }
+  75% { transform: rotate(14deg) scale(1.2); }
+}
+
+@keyframes mark-bob {
+  0%, 100% { transform: translateY(0) scale(1.2); }
+  50% { transform: translateY(-6px) scale(1.2); }
+}
+
+/* the others fade back a little */
+.hex-grid:hover .hex:not(:hover) { opacity: 0.55; filter: saturate(0.7); }
+
+/* click: shakes because the topic is still locked */
+.hex.is-shaking { animation: hex-shake 0.5s ease; }
+
+@keyframes hex-shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -5px 0; }
+  40% { translate: 5px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 3px 0; }
+}
+
+/* soft breathing glow on the lucky hexagon so the board feels alive */
+.hex.is-lucky { animation: hex-breathe 3s ease-in-out infinite; }
+.hex.is-lucky:hover { animation: none; }
+
+@keyframes hex-breathe {
+  50% { filter: drop-shadow(0 0 14px var(--c)); }
+}
+
+@media (max-width: 1100px) {
+  .topics-box { grid-template-columns: 1fr; padding: 50px 28px; }
+  .hex-grid { --w: 72px; --gap: 6px; }
+}
+
+@media (max-width: 520px) {
+  .hex-grid { --w: 54px; --gap: 4px; }
+  .hex-num { font-size: 9px; }
+  .hex-mark { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hex, .hex-body, .hex-mark, .hex-num { transition: none; }
+  .hex-mark { animation: none !important; }
+  .hex.is-lucky, .hex.is-shaking { animation: none; }
+  .topics-box::before, .topics-box::after { animation: none; }
+}
+
+/* small soft lights that slowly appear, drift a little and fade away */
+.topics-glows {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.topics-glows span {
+  position: absolute;
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--g), transparent 70%);
+  filter: blur(8px);
+  opacity: 0;
+  animation: glow-life var(--t) ease-in-out var(--d) infinite;
+}
+
+.topics-glows span:nth-child(1) { --s: 140px; --g: rgba(45, 156, 240, 0.5);  --t: 14s; --d: 0s;  top: 12%; left: 38%; }
+.topics-glows span:nth-child(2) { --s: 90px;  --g: rgba(255, 201, 60, 0.35); --t: 17s; --d: -5s; top: 70%; left: 22%; }
+.topics-glows span:nth-child(3) { --s: 120px; --g: rgba(139, 92, 246, 0.45); --t: 16s; --d: -9s; top: 20%; left: 78%; }
+.topics-glows span:nth-child(4) { --s: 70px;  --g: rgba(47, 170, 74, 0.35);  --t: 19s; --d: -3s; top: 82%; left: 62%; }
+.topics-glows span:nth-child(5) { --s: 100px; --g: rgba(232, 69, 44, 0.3);   --t: 21s; --d: -12s; top: 45%; left: 5%; }
+.topics-glows span:nth-child(6) { --s: 80px;  --g: rgba(124, 200, 255, 0.4); --t: 15s; --d: -7s; top: 55%; left: 50%; }
+
+@keyframes glow-life {
+  0%   { opacity: 0;   translate: 0 0;        scale: 0.8; }
+  30%  { opacity: 0.9;                        scale: 1; }
+  60%  { opacity: 0.6; translate: 30px -20px; }
+  100% { opacity: 0;   translate: 50px -40px; scale: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topics-glows span { animation: none; opacity: 0.5; }
+}
+
+/* ---------- Hexagon click effects ---------- */
+.topics-board { position: relative; }
+
+/* anything that flies out of a clicked hexagon */
+.hex-fx {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.fx-emoji { font-size: 34px; line-height: 1; }
+.fx-emoji.fx-small { font-size: 20px; }
+.fx-glow { filter: drop-shadow(0 0 14px #ffe27a); }
+
+.fx-hex {
+  display: block;
+  width: 12px;
+  aspect-ratio: 0.88;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.fx-ghost { width: 100px; }
+
+.fx-dot {
+  display: block;
+  width: 9px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.fx-ring {
+  width: 90px;
+  aspect-ratio: 1;
+  border: 3px solid var(--yellow);
+  border-radius: 50%;
+}
+
+.fx-letter {
+  font: 900 30px / 1 var(--font-heading);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+}
+
+.fx-math { color: var(--light-blue); font-size: 26px; }

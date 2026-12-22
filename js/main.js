@@ -186,3 +186,297 @@ if (infoBox) {
       infoBox.innerHTML = '<p class="info-empty">İnfosessiyaları yükləmək mümkün olmadı.</p>';
     });
 }
+
+/* ---------- 5. Topic hexagons ---------- */
+const topicsGrid = document.querySelector("[data-topics]");
+
+// ---- small helpers for the hexagon click effects ----
+const boardPoint = (hex) => {
+  const board = hex.closest(".topics-board");
+  const b = board.getBoundingClientRect();
+  const h = hex.getBoundingClientRect();
+  return { board, x: h.left - b.left + h.width / 2, y: h.top - b.top + h.height / 2, w: h.width };
+};
+
+// adds a temporary element to the board, animates it, then removes it
+const fly = (hex, html, frames, options, extraClass = "") => {
+  const { board, x, y } = boardPoint(hex);
+  const el = document.createElement("span");
+  el.className = `hex-fx ${extraClass}`;
+  el.innerHTML = html;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  board.appendChild(el);
+  el.animate(frames, { easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards", ...options }).onfinish = () => el.remove();
+  return el;
+};
+
+const move = (dx, dy, extra = "") => `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) ${extra}`;
+const body = (hex) => hex.querySelector(".hex-body");
+const hexColor = (hex) => hex.style.getPropertyValue("--c");
+const rand = (min, max) => min + Math.random() * (max - min);
+
+// burst of things flying out in a circle
+const burst = (hex, items, count, distance, duration = 1200, extraClass = "") => {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + rand(-0.2, 0.2);
+    const d = distance * rand(0.7, 1.1);
+    fly(hex, items[i % items.length], [
+      { transform: move(0, 0, "scale(0) rotate(0deg)"), opacity: 1 },
+      { transform: move(Math.cos(angle) * d * 0.75, Math.sin(angle) * d * 0.75, "scale(1) rotate(180deg)"), opacity: 1, offset: 0.6 },
+      { transform: move(Math.cos(angle) * d, Math.sin(angle) * d + 25, "scale(0.5) rotate(300deg)"), opacity: 0 },
+    ], { duration: duration * rand(0.85, 1.15) }, extraClass);
+  }
+};
+
+const sparkBits = (colors) => colors.map((c) => `<i class="fx-hex" style="background:${c}"></i>`);
+
+// one unique surprise per hexagon (#01 ... #20)
+const hexEffects = [
+  // 01 rocket launch
+  (hex) => {
+    body(hex).animate([{ translate: "0 0" }, { translate: "0 6px" }, { translate: "0 0" }], { duration: 400 });
+    fly(hex, "🚀", [
+      { transform: move(0, 0, "scale(0.5) rotate(-45deg)"), opacity: 0 },
+      { transform: move(0, -20, "scale(1.2) rotate(-45deg)"), opacity: 1, offset: 0.15 },
+      { transform: move(60, -260, "scale(1) rotate(-45deg)"), opacity: 0 },
+    ], { duration: 1500, easing: "cubic-bezier(0.5, 0, 0.75, 0)" }, "fx-emoji");
+    burst(hex, ["💨"], 5, 50, 900, "fx-emoji fx-small");
+  },
+  // 02 confetti party
+  (hex) => burst(hex, sparkBits(["#ffc93c", "#2d9cf0", "#8b5cf6", "#2faa4a", "#e8452c", "#fff"]), 24, 150),
+  // 03 shockwave rings
+  (hex) => {
+    for (let i = 0; i < 3; i++) {
+      fly(hex, "", [
+        { transform: move(0, 0, "scale(0.3)"), opacity: 0.9 },
+        { transform: move(0, 0, "scale(3)"), opacity: 0 },
+      ], { duration: 1200, delay: i * 180 }, "fx-ring").style.borderColor = hexColor(hex);
+    }
+  },
+  // 04 jelly wobble
+  (hex) => body(hex).animate([
+    { scale: "1 1" }, { scale: "1.25 0.75" }, { scale: "0.8 1.2" }, { scale: "1.12 0.9" }, { scale: "0.95 1.05" }, { scale: "1 1" },
+  ], { duration: 900, easing: "ease-out" }),
+  // 05 rainbow
+  (hex) => body(hex).animate([
+    { filter: "hue-rotate(0deg) saturate(1)" }, { filter: "hue-rotate(360deg) saturate(2)" }, { filter: "hue-rotate(720deg) saturate(1)" },
+  ], { duration: 1600, easing: "ease-in-out" }),
+  // 06 falling stars
+  (hex) => {
+    for (let i = 0; i < 9; i++) {
+      const dx = rand(-90, 90);
+      fly(hex, "⭐", [
+        { transform: move(dx, -160, "scale(0.4) rotate(0deg)"), opacity: 0 },
+        { transform: move(dx, -60, "scale(1) rotate(90deg)"), opacity: 1, offset: 0.4 },
+        { transform: move(dx * 1.2, 60, "scale(0.6) rotate(200deg)"), opacity: 0 },
+      ], { duration: 1400, delay: i * 90, easing: "ease-in" }, "fx-emoji fx-small");
+    }
+  },
+  // 07 ripple through the whole board
+  (hex) => {
+    const { board, x, y } = boardPoint(hex);
+    const b = board.getBoundingClientRect();
+    board.querySelectorAll(".hex").forEach((o) => {
+      const r = o.getBoundingClientRect();
+      const d = Math.hypot(r.left + r.width / 2 - b.left - x, r.top + r.height / 2 - b.top - y);
+      body(o).animate([
+        { scale: 1, filter: "brightness(1)" },
+        { scale: 1.12, filter: `brightness(1.8) drop-shadow(0 0 10px ${hexColor(hex)})` },
+        { scale: 1, filter: "brightness(1)" },
+      ], { duration: 700, delay: d * 1.8 });
+    });
+  },
+  // 08 jackpot: the lucky one spins like a slot machine and throws gold
+  (hex) => {
+    const mark = hex.querySelector(".hex-mark");
+    const original = mark.textContent;
+    const icons = ["🎲", "💡", "🔬", "🎨", "🤖", "📐", "?!"];
+    let i = 0;
+    const spin = setInterval(() => {
+      mark.textContent = icons[i++ % icons.length];
+      if (i > 12) { clearInterval(spin); mark.textContent = original; burst(hex, ["🪙", "✨"], 14, 130, 1300, "fx-emoji fx-small"); }
+    }, 80);
+  },
+  // 09 big bounce
+  (hex) => body(hex).animate([
+    { translate: "0 0" }, { translate: "0 -50px" }, { translate: "0 0" }, { translate: "0 -22px" }, { translate: "0 0" }, { translate: "0 -8px" }, { translate: "0 0" },
+  ], { duration: 1100, easing: "ease-out" }),
+  // 10 idea lightbulb
+  (hex) => {
+    fly(hex, "💡", [
+      { transform: move(0, 0, "scale(0)"), opacity: 0 },
+      { transform: move(0, -80, "scale(1.4)"), opacity: 1, offset: 0.4 },
+      { transform: move(0, -90, "scale(1.3)"), opacity: 1, offset: 0.8 },
+      { transform: move(0, -110, "scale(0.8)"), opacity: 0 },
+    ], { duration: 1600 }, "fx-emoji fx-glow");
+  },
+  // 11 orbiting moons
+  (hex) => {
+    const { w } = boardPoint(hex);
+    for (let i = 0; i < 3; i++) {
+      const frames = [];
+      for (let s = 0; s <= 24; s++) {
+        const a = (s / 24) * Math.PI * 4 + (i * Math.PI * 2) / 3;
+        frames.push({ transform: move(Math.cos(a) * w * 0.75, Math.sin(a) * w * 0.45), opacity: s > 20 ? 0 : 1 });
+      }
+      fly(hex, `<i class="fx-dot" style="background:${["#ffc93c", "#7cc8ff", "#fff"][i]}"></i>`, frames, { duration: 1800, easing: "linear" });
+    }
+  },
+  // 12 locked! shakes and the lock jumps
+  (hex) => {
+    hex.animate([{ translate: "0 0" }, { translate: "-7px 0" }, { translate: "7px 0" }, { translate: "-5px 0" }, { translate: "5px 0" }, { translate: "0 0" }], { duration: 500 });
+    fly(hex, "🔒", [
+      { transform: move(0, 0, "scale(0.5)"), opacity: 0 },
+      { transform: move(0, -70, "scale(1.3) rotate(-15deg)"), opacity: 1, offset: 0.3 },
+      { transform: move(0, -70, "scale(1.3) rotate(15deg)"), opacity: 1, offset: 0.6 },
+      { transform: move(0, -90, "scale(1)"), opacity: 0 },
+    ], { duration: 1300 }, "fx-emoji");
+  },
+  // 13 gears turning out
+  (hex) => burst(hex, ["⚙️", "🔧", "⚙️"], 6, 110, 1500, "fx-emoji"),
+  // 14 colorful fireworks in three places
+  (hex) => {
+    [[-60, -70], [70, -50], [0, -120]].forEach(([dx, dy], k) => {
+      setTimeout(() => {
+        const colors = [["#ffc93c", "#fff"], ["#2d9cf0", "#7cc8ff"], ["#e8452c", "#ffc93c"]][k];
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * 2 * i) / 12;
+          fly(hex, `<i class="fx-dot" style="background:${colors[i % 2]}"></i>`, [
+            { transform: move(dx, dy, "scale(1)"), opacity: 1 },
+            { transform: move(dx + Math.cos(a) * 55, dy + Math.sin(a) * 55 + 15, "scale(0.3)"), opacity: 0 },
+          ], { duration: 900 });
+        }
+      }, k * 250);
+    });
+  },
+  // 15 explodes into pieces and puts itself back together
+  (hex) => {
+    body(hex).animate([{ scale: 1, opacity: 1 }, { scale: 0.2, opacity: 0, offset: 0.25 }, { scale: 0.2, opacity: 0, offset: 0.6 }, { scale: 1.1, opacity: 1, offset: 0.85 }, { scale: 1, opacity: 1 }], { duration: 1400 });
+    burst(hex, sparkBits([hexColor(hex)]), 10, 70, 700);
+  },
+  // 16 heartbeat
+  (hex) => {
+    body(hex).animate([
+      { scale: 1 }, { scale: 1.2 }, { scale: 1 }, { scale: 1.25 }, { scale: 1 }, { scale: 1 },
+    ], { duration: 1000, iterations: 2 });
+    fly(hex, "💙", [
+      { transform: move(0, 0, "scale(0)"), opacity: 0 },
+      { transform: move(0, -70, "scale(1.3)"), opacity: 1, offset: 0.4 },
+      { transform: move(0, -110, "scale(1)"), opacity: 0 },
+    ], { duration: 1500 }, "fx-emoji");
+  },
+  // 17 magnet: neighbours lean toward it, then spring back
+  (hex) => {
+    const { board, x, y } = boardPoint(hex);
+    const b = board.getBoundingClientRect();
+    board.querySelectorAll(".hex").forEach((o) => {
+      if (o === hex) return;
+      const r = o.getBoundingClientRect();
+      const dx = x - (r.left + r.width / 2 - b.left);
+      const dy = y - (r.top + r.height / 2 - b.top);
+      const d = Math.hypot(dx, dy);
+      const pull = Math.max(0, 1 - d / 320) * 22;
+      body(o).animate([{ translate: "0 0" }, { translate: `${(dx / d) * pull}px ${(dy / d) * pull}px` }, { translate: "0 0" }],
+        { duration: 1100, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+    });
+    fly(hex, "🧲", [
+      { transform: move(0, 0, "scale(0)"), opacity: 0 },
+      { transform: move(0, -70, "scale(1.3)"), opacity: 1, offset: 0.4 },
+      { transform: move(0, -80, "scale(0.8)"), opacity: 0 },
+    ], { duration: 1300 }, "fx-emoji");
+  },
+  // 18 letters S-T-E-A-M fly out in a fan
+  (hex) => {
+    "STEAM".split("").forEach((letter, i) => {
+      const a = -Math.PI / 2 + (i - 2) * 0.45;
+      fly(hex, letter, [
+        { transform: move(0, 0, "scale(0)"), opacity: 0 },
+        { transform: move(Math.cos(a) * 110, Math.sin(a) * 110, "scale(1.2)"), opacity: 1, offset: 0.5 },
+        { transform: move(Math.cos(a) * 125, Math.sin(a) * 125, "scale(1)"), opacity: 1, offset: 0.8 },
+        { transform: move(Math.cos(a) * 140, Math.sin(a) * 140, "scale(0.6)"), opacity: 0 },
+      ], { duration: 1700, delay: i * 70 }, "fx-letter").style.color = ["#2faa4a", "#2d9cf0", "#e8452c", "#ffc93c", "#8b5cf6"][i];
+    });
+  },
+  // 19 math symbols bubble up
+  (hex) => {
+    ["+", "−", "×", "÷", "π", "√", "∑"].forEach((sym, i) => {
+      const dx = rand(-70, 70);
+      fly(hex, sym, [
+        { transform: move(0, 0, "scale(0)"), opacity: 0 },
+        { transform: move(dx * 0.5, -60, "scale(1.2)"), opacity: 1, offset: 0.35 },
+        { transform: move(dx, -150, "scale(0.8) rotate(30deg)"), opacity: 0 },
+      ], { duration: 1600, delay: i * 80 }, "fx-letter fx-math");
+    });
+  },
+  // 20 time warp: spins in 3D and leaves glowing copies behind
+  (hex) => {
+    body(hex).animate([{ transform: "rotateY(0deg) rotateX(0deg)" }, { transform: "rotateY(360deg) rotateX(360deg)" }], { duration: 1200, easing: "cubic-bezier(0.65, 0, 0.35, 1)" });
+    for (let i = 1; i <= 3; i++) {
+      fly(hex, `<i class="fx-hex fx-ghost" style="background:${hexColor(hex)}"></i>`, [
+        { transform: move(0, 0, "scale(1)"), opacity: 0.6 },
+        { transform: move(0, 0, `scale(${1 + i * 0.35})`), opacity: 0 },
+      ], { duration: 900, delay: i * 150 });
+    }
+  },
+];
+
+const playEffect = (hex) => {
+  if (reduceMotion) return;
+  const index = [...hex.closest(".hex-grid").querySelectorAll(".hex")].indexOf(hex);
+  (hexEffects[index] || hexEffects[1])(hex);
+};
+
+if (topicsGrid) {
+  const colors = ["#2faa4a", "#2d9cf0", "#e8452c", "#8b5cf6", "#f6b600"];
+  const locked = [3, 12, 17]; // filled with a lock
+  const lucky = 8;            // the bright yellow "?!" one
+  const lockIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+
+  let html = "";
+  for (let row = 0; row < 4; row++) {
+    html += '<div class="hex-row">';
+    for (let col = 0; col < 5; col++) {
+      const n = row * 5 + col + 1;
+      const num = String(n).padStart(2, "0");
+      const color = n === lucky ? "#ffc93c" : colors[(n + row) % colors.length];
+      const fx = ((n * 3) % 5) + 1; // which hover style, mixed so neighbours differ
+      const classes = ["hex"];
+      let mark = "?";
+      if (locked.includes(n)) { classes.push("is-filled"); mark = lockIcon; }
+      if (n === lucky) { classes.push("is-filled", "is-lucky"); mark = "?!"; }
+
+      html += `
+        <button type="button" class="${classes.join(" ")}" style="--c:${color}" data-fx="${fx}" aria-label="Mövzu #${num}: sualı göstər">
+          <span class="hex-body">
+            <span class="hex-num">#${num}</span>
+            <span class="hex-mark">${mark}</span>
+          </span>
+        </button>`;
+    }
+    html += "</div>";
+  }
+  topicsGrid.innerHTML = html;
+
+  topicsGrid.querySelectorAll(".hex").forEach((hex) => {
+    // tilt toward wherever the mouse is on the hexagon
+    hex.addEventListener("mousemove", (e) => {
+      const box = hex.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width - 0.5;
+      const y = (e.clientY - box.top) / box.height - 0.5;
+      hex.style.setProperty("--tilt-y", `${x * 24}deg`);
+      hex.style.setProperty("--tilt-x", `${-y * 24}deg`);
+    });
+
+    hex.addEventListener("mouseleave", () => {
+      hex.style.removeProperty("--tilt-x");
+      hex.style.removeProperty("--tilt-y");
+    });
+
+    // click: a talking bubble with a question about the bootcamp
+    hex.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playEffect(hex);
+    });
+  });
+}
