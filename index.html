@@ -1,55 +1,141 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="az">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="images/logo/Logo main.svg">
-    
-       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
-       <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="css/base.css">
-        <link rel="stylesheet" href="css/components.css">
-        <script src="js/main.js" defer></script>
-        <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-    <title>STEAM Innovation Bootcamp</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEAM Innovation Bootcamp</title>
+
+  <link rel="icon" type="image/svg+xml" href="images/logo/Logo main.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/home.css">
+
+  <script src="js/main.js" defer></script>
+ 
 </head>
 <body>
-    <header class="site-header">
-  <nav class="nav" aria-label="Əsas menyu">
-    <a href="index.html" class="logo">
-      <img src="images/logo/logo.svg" alt="STEAM Innovation Bootcamp" width="216" height="41">
-    </a>
 
-    <button class="nav-toggle" type="button" aria-label="Menyu" aria-expanded="false">☰</button>
+  <header class="site-header">
+    <nav class="nav" aria-label="Əsas menyu">
+      <a href="index.html" class="logo">
+        <img src="images/logo/logo.svg" alt="STEAM Innovation Bootcamp" width="216" height="41">
+      </a>
 
-    <div class="nav-menu">
-      <ul class="nav-links">
-        <li><a href="#about" class="active">Haqqımızda</a></li>
-        <li><a href="#rules">Qaydalar</a></li>
-        <li><a href="#agenda">Agenda</a></li>
-        <li><a href="#media">Media</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#contact">Əlaqə</a></li>
-      </ul>
+      <button class="nav-toggle" type="button" aria-label="Menyu" aria-expanded="false">☰</button>
 
-      <div class="nav-actions">
-        <div class="lang">
-          <button type="button" class="active">AZ</button>
-          <button type="button">EN</button>
+      <div class="nav-menu">
+        <ul class="nav-links">
+          <li><a href="#about" class="active">Haqqımızda</a></li>
+          <li><a href="#rules">Qaydalar</a></li>
+          <li><a href="#agenda">Agenda</a></li>
+          <li><a href="#media">Media</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">Əlaqə</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <div class="lang">
+            <button type="button" class="active">AZ</button>
+            <button type="button">EN</button>
+          </div>
+          <a href="register.html" class="btn-register">Qeydiyyat</a>
         </div>
-        <a href="register.html" class="btn-register">Qeydiyyat</a>
       </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <!-- left: text -->
+        <div class="hero-text">
+          <h1 class="hero-title">STEAM<br>Innovation<br>Bootcamp</h1>
+
+          <p class="hero-location">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>
+              <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+            Bakı · Dəqiq tarix və məkan tezliklə elan olunacaq
+          </p>
+
+          <div class="hero-buttons">
+            <a href="register.html" class="btn btn-white">Qeydiyyatdan keç</a>
+            <a href="#about" class="btn btn-outline">Ətraflı öyrən</a>
+          </div>
+        </div>
+
+        <!-- middle: arch with orbiting hexagons and the cube -->
+        <div class="hero-arch">
+      <div class="orbit orbit-1" aria-hidden="true">
+  <span class="hexagon hexagon-yellow"></span>
+  <span class="hexagon hexagon-opposite hexagon-blue"></span>
+</div>
+<div class="orbit orbit-2" aria-hidden="true">
+  <span class="hexagon hexagon-green"></span>
+  <span class="hexagon hexagon-opposite hexagon-pink"></span>
+</div>
+<div class="orbit orbit-3" aria-hidden="true">
+  <span class="hexagon hexagon-purple"></span>
+  <span class="hexagon hexagon-opposite hexagon-orange"></span>
+</div>
+<div class="orbit orbit-4" aria-hidden="true">
+  <span class="hexagon hexagon-red"></span>
+  <span class="hexagon hexagon-opposite hexagon-teal"></span>
+</div>
+
+<div class="cube-scene" role="img" aria-label="Öyrən, Düşün, Yarat, Paylaş, Yarış, Parla">
+  <div class="cube-glow"></div>
+  <div class="cube-float">
+    <div class="cube">
+      <div class="cube-face cube-front">ÖYRƏN</div>
+      <div class="cube-face cube-right">YARIŞ</div>
+      <div class="cube-face cube-back">DÜŞÜN</div>
+      <div class="cube-face cube-left">PAYLAŞ</div>
+      <div class="cube-face cube-top">YARAT</div>
+      <div class="cube-face cube-bottom">PARLA</div>
     </div>
-  </nav>
-  
-</header>
-<model-viewer
-  class="hero-cube"
-  src="images/models/kub.glb"
-  alt="Öyrən, Yarat, Yarış"
-  camera-orbit="45deg 60deg auto"
-  interaction-prompt="none">
-</model-viewer>
+  </div>
+  <div class="cube-shadow"></div>
+</div>
+        </div>
+
+        <!-- right: countdown -->
+        <div class="countdown-card">
+          <p class="countdown-label">Qeydiyyatın bağlanmasına</p>
+
+          <div class="countdown">
+            <div class="countdown-box countdown-box-dark">
+              <span class="countdown-number">23</span>
+              <span class="countdown-unit">Gün</span>
+            </div>
+            <span class="countdown-dots" aria-hidden="true">:</span>
+            <div class="countdown-box">
+              <span class="countdown-number">04</span>
+              <span class="countdown-unit">Saat</span>
+            </div>
+            <span class="countdown-dots" aria-hidden="true">:</span>
+            <div class="countdown-box">
+              <span class="countdown-number">12</span>
+              <span class="countdown-unit">Dəqiqə</span>
+            </div>
+            <span class="countdown-dots" aria-hidden="true">:</span>
+            <div class="countdown-box">
+              <span class="countdown-number">59</span>
+              <span class="countdown-unit">Saniyə</span>
+            </div>
+          </div>
+
+          <div class="countdown-stats">
+            <p><strong>100</strong> şagird</p>
+            <p><strong>20</strong> komanda</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
 </body>
 </html>
