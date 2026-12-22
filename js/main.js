@@ -33,3 +33,24 @@ if (cube && !reduceMotion) {
 
   requestAnimationFrame(moveCube);
 }
+// let the floating card icons glide back home instead of jumping
+document.querySelectorAll('.about-card').forEach((card) => {
+  const icon = card.querySelector('.about-card-icon');
+  if (!icon) return;
+
+  card.addEventListener('mouseenter', () => {
+    icon.style.translate = '';
+    icon.style.rotate = '';
+    icon.style.animation = '';
+  });
+
+  card.addEventListener('mouseleave', () => {
+    const { translate, rotate } = getComputedStyle(icon); // where it is right now
+    icon.style.animation = 'none';
+    icon.style.translate = translate;
+    icon.style.rotate = rotate;
+    icon.offsetWidth; // apply that position before easing back
+    icon.style.translate = '';
+    icon.style.rotate = '';
+  });
+});
