@@ -1063,6 +1063,7 @@ html {
 .topics-box {
   position: relative;
   overflow: hidden;
+  overflow: clip; /* like hidden, but the box can never be scrolled inside (focus or scrollIntoView) */
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   align-items: center;
@@ -1311,13 +1312,48 @@ html {
   50% { filter: drop-shadow(0 0 14px var(--c)); }
 }
 
+/* tablet: text and board stay side by side, 4 hexagons per row */
 @media (max-width: 1100px) {
-  .topics-box { grid-template-columns: 1fr; padding: 50px 28px; }
-  .hex-grid { --w: 72px; --gap: 6px; }
+  .topics-box { grid-template-columns: 1fr 1fr; gap: 28px; padding: 50px 32px; }
+  .topics-heading { font-size: 30px; }
+  .topics-steps { margin-top: 28px; }
+  .topics-steps li { gap: 16px; padding-bottom: 24px; }
+  .topics-steps li:not(:last-child)::after { left: 22px; top: 50px; height: 20px; }
+  .topics-steps strong { font-size: 16px; }
+  .topics-steps p { font-size: 14px; }
+  .step-hex { width: 46px; font-size: 14px; }
+  .hex-grid { --w: clamp(64px, 8.4vw, 88px); --gap: 6px; }
+  .hex-num { font-size: 10px; }
+  .hex-mark { font-size: 20px; }
 }
 
-@media (max-width: 520px) {
-  .hex-grid { --w: 54px; --gap: 4px; }
+/* phone: stacked, board fills the width */
+@media (max-width: 767px) {
+  .topics { padding: 30px 14px 80px; }
+  .topics-box { grid-template-columns: 1fr; gap: 36px; padding: 36px 18px 40px; border-radius: 28px; }
+  .topics-info { text-align: center; }
+  .topics-heading { font-size: 26px; margin-top: 16px; }
+
+  /* steps become a 2×2 grid of small cards */
+  .topics-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; text-align: left; }
+  .topics-steps li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+  }
+  .topics-steps li:not(:last-child)::after { display: none; }
+  .topics-steps strong { font-size: 15px; }
+  .topics-steps p { font-size: 13px; line-height: 1.4; }
+  .step-hex { width: 38px; font-size: 12px; }
+
+  .hex-grid { --w: min(84px, calc((100vw - 90px) / 4.6)); --gap: 5px; }
+}
+
+@media (max-width: 380px) {
+  .topics-steps { grid-template-columns: 1fr; }
   .hex-num { font-size: 9px; }
   .hex-mark { font-size: 17px; }
 }

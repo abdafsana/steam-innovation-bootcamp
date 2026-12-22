@@ -433,9 +433,9 @@ if (topicsGrid) {
   const lucky = 8;            // the bright yellow "?!" one
   const lockIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
 
+  // build the 20 hexagons once; layoutRows() below groups them into rows
   let html = "";
   for (let row = 0; row < 4; row++) {
-    html += '<div class="hex-row">';
     for (let col = 0; col < 5; col++) {
       const n = row * 5 + col + 1;
       const num = String(n).padStart(2, "0");
@@ -454,9 +454,26 @@ if (topicsGrid) {
           </span>
         </button>`;
     }
-    html += "</div>";
   }
   topicsGrid.innerHTML = html;
+  const allHexes = [...topicsGrid.querySelectorAll(".hex")];
+
+  // hexagons per row: 5 on desktop, 4 on tablet and phone
+  const narrow = window.matchMedia("(max-width: 1100px)");
+
+  function layoutRows() {
+    const perRow = narrow.matches ? 4 : 5;
+    topicsGrid.textContent = "";
+    for (let i = 0; i < allHexes.length; i += perRow) {
+      const row = document.createElement("div");
+      row.className = "hex-row";
+      allHexes.slice(i, i + perRow).forEach((hex) => row.appendChild(hex)); // moving keeps their click handlers
+      topicsGrid.appendChild(row);
+    }
+  }
+
+  layoutRows();
+  narrow.addEventListener("change", layoutRows);
 
   topicsGrid.querySelectorAll(".hex").forEach((hex) => {
     // tilt toward wherever the mouse is on the hexagon
