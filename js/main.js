@@ -591,28 +591,77 @@ if (topicsGrid) {
       Object.assign(star.style, { width: size + "px", height: size + "px", left: home.x - size / 2 + "px", top: home.y - size / 2 + "px" });
       document.body.append(star);
 
-      // 1. morph: cube shrinks and spins away while the star grows in its place
-      const out = float.animate([{ scale: 1, rotate: "0deg", opacity: 1 }, { scale: 0.2, rotate: "90deg", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
-      await wait(star.animate([{ scale: 0.2, rotate: "-120deg", opacity: 0 }, { scale: 0.55, rotate: "0deg", opacity: 1 }], { duration: 650, delay: 200, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "forwards" }));
+      // 1. morph: cube softly shrinks away while the star fades in small, no bounce toward the viewer
+      const out = float.animate([{ scale: 1, rotate: "0deg", opacity: 1 }, { scale: 0.3, rotate: "60deg", opacity: 0 }], { duration: 600, easing: "cubic-bezier(.5,0,.5,1)", fill: "forwards" });
+      await wait(star.animate([{ scale: 0.15, opacity: 0, filter: "brightness(2)" }, { scale: 0.42, opacity: 1, filter: "brightness(1)" }], { duration: 600, delay: 250, easing: "cubic-bezier(.25,.8,.35,1)", fill: "forwards" }));
       await wait(out);
 
-      // 2. flight: glide left, then draw one full loop round the hero
+      // 2. comet flight: one smooth spline through a few wide waypoints. It sails past the screen edges and back, with no corners
       const cx = h.left + h.width / 2 + sx, cy = h.top + h.height / 2 + sy;
-      const rx = Math.max(h.width / 2 - size * 0.45, 80), ry = Math.max(h.height / 2 - size * 0.45, 60);
-      const start = Math.PI; // left point of the loop
-      const pts = [{ x: home.x, y: home.y }];
-      for (let i = 0; i <= 48; i++) {
-        const a = start + (i / 48) * Math.PI * 2;
-        pts.push({ x: cx + Math.cos(a) * rx, y: cy - Math.sin(a) * ry });
+      const W = h.width / 2, H = Math.max(h.height / 2 - size * 0.35, 60);
+      const burst = { x: cx, y: cy - H * 0.25 };
+      const keys = [
+        home,
+        { x: cx - W * 0.45, y: cy + H * 0.75 },   // glide down-left
+        { x: cx - W - 120,  y: cy + H * 0.1 },    // out past the left edge
+        { x: cx - W * 0.6,  y: cy - H * 0.85 },   // back in, along the top
+        { x: cx + W * 0.3,  y: cy - H * 0.9 },
+        { x: cx + W + 120,  y: cy - H * 0.05 },   // out past the right edge
+        { x: cx + W * 0.5,  y: cy + H * 0.85 },   // back in, along the bottom
+        { x: cx - W * 0.25, y: cy + H * 0.55 },
+        { x: cx - W * 0.3,  y: cy - H * 0.1 },    // wide curve up
+        burst
+      ];
+      // Catmull-Rom spline: passes through every waypoint with smooth, continuous turns
+      const path = [];
+      const pt = (i) => keys[Math.max(0, Math.min(keys.length - 1, i))];
+      for (let i = 0; i < keys.length - 1; i++) {
+        const p0 = pt(i - 1), p1 = pt(i), p2 = pt(i + 1), p3 = pt(i + 2);
+        for (let j = 0; j < 40; j++) {
+          const t = j / 40, t2 = t * t, t3 = t2 * t;
+          const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+          path.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
+        }
       }
-      const burst = { x: cx, y: cy - ry * 0.25 };
-      pts.push(burst);
-      const trail = setInterval(() => spark(star, 0), 45);
-      await wait(star.animate(pts.map((p, i) => ({ translate: `${p.x - home.x}px ${p.y - home.y}px`, rotate: `${i * 15}deg`, scale: 0.55 })), { duration: 3200, easing: "ease-in-out", fill: "forwards" }));
-      clearInterval(trail);
+      path.push(burst);
+      const lens = [0];
+      for (let i = 1; i < path.length; i++) lens.push(lens[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
+      const total = lens[lens.length - 1];
+      const at = (d) => { let i = 1; while (i < lens.length - 1 && lens[i] < d) i++; const k = (d - lens[i - 1]) / (lens[i] - lens[i - 1] || 1); return { x: path[i - 1].x + (path[i].x - path[i - 1].x) * k, y: path[i - 1].y + (path[i].y - path[i - 1].y) * k }; };
 
-      // 3. fireworks: the star pops and golden sparks fly out in rings
-      star.animate([{ scale: 0.55, opacity: 1 }, { scale: 1.1, opacity: 0 }], { duration: 260, fill: "forwards" });
+      star.getAnimations().forEach((a) => a.cancel());
+      star.style.scale = "0.42";
+      const tail = document.createElement("i");
+      tail.className = "comet-tail";
+      document.body.append(tail);
+      const dur = 4600;
+      const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2; // soft sine: eases in and out without sudden speed changes
+      let last = { ...home }, lastDot = 0, tAng = null, tLen = 40;
+      await new Promise((done) => {
+        const t0 = performance.now();
+        const step = (now) => {
+          const t = Math.min((now - t0) / dur, 1);
+          const p = at(ease(t) * total);
+          const vx = p.x - last.x, vy = p.y - last.y, speed = Math.hypot(vx, vy);
+          star.style.translate = `${p.x - home.x}px ${p.y - home.y}px`;
+          star.style.rotate = `${t * 220}deg`; // slow, calm spin in the screen plane
+          if (speed > 0.3) {
+            let ang = Math.atan2(vy, vx) * 180 / Math.PI;
+            if (tAng === null) tAng = ang;
+            tAng += ((((ang - tAng) % 360) + 540) % 360 - 180) * 0.18; // tail turns gradually, never snaps
+            tLen += (Math.min(40 + speed * 9, 190) - tLen) * 0.1; // faster = longer tail, eased
+            Object.assign(tail.style, { left: p.x + "px", top: p.y + "px", width: tLen + "px", rotate: `${tAng + 180}deg`, opacity: Math.min(speed / 4, 1) });
+          }
+          if (now - lastDot > 28) { lastDot = now; spark(star); }
+          last = p;
+          t < 1 ? requestAnimationFrame(step) : done();
+        };
+        requestAnimationFrame(step);
+      });
+      tail.animate([{ opacity: tail.style.opacity }, { opacity: 0, width: "0px" }], { duration: 300, fill: "forwards" }).finished.then(() => tail.remove());
+
+      // 3. fireworks: the comet head flares softly, then golden sparks fly out in rings
+      star.animate([{ scale: 0.42, opacity: 1, filter: "brightness(1)" }, { scale: 0.6, opacity: 0, filter: "brightness(2.2)" }], { duration: 320, easing: "ease-out", fill: "forwards" });
       const parts = [];
       for (let ring = 0; ring < 3; ring++) {
         const n = 16 + ring * 6;
@@ -637,7 +686,7 @@ if (topicsGrid) {
   });
 
   // tiny glowing dot left behind the flying star
-  function spark(star, _) {
+  function spark(star) {
     const r = star.getBoundingClientRect();
     const d = document.createElement("i");
     d.className = "cube-spark";
@@ -645,7 +694,7 @@ if (topicsGrid) {
     d.style.top = r.top + r.height / 2 + scrollY + "px";
     d.style.background = GOLDS[(Math.random() * GOLDS.length) | 0];
     document.body.append(d);
-    d.animate([{ scale: 1, opacity: 0.9 }, { scale: 0.2, opacity: 0, translate: `0 ${10 + Math.random() * 14}px` }], { duration: 700, easing: "ease-out" }).finished.then(() => d.remove());
+    d.animate([{ scale: 1.2, opacity: 0.85 }, { scale: 0.1, opacity: 0, translate: `${(Math.random() - .5) * 10}px ${(Math.random() - .5) * 10}px` }], { duration: 900, easing: "ease-out" }).finished.then(() => d.remove());
   }
 
   // one firework spark: shoots out, slows and drops a little like gravity
