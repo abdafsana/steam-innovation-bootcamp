@@ -47,8 +47,8 @@
     const bad = fields.filter(f => !check(f));
 
     if (bad.length) {
-      status.className = 'cf-status is-bad';
-      status.textContent = 'Zəhmət olmasa qırmızı xanaları düzəlt.';
+      status.className = 'cf-status';
+      status.textContent = ''; // each red field already shows its own message
       bad[0].focus();
       return;
     }
