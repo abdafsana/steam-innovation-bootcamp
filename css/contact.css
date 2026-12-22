@@ -104,7 +104,7 @@
 }
 
 .cf-field textarea { resize: vertical; min-height: 130px; }
-.cf-field select { cursor: pointer; }
+.cf-field select { cursor: var(--cursor-pointer); }
 .cf-field select:invalid { color: #8a9ab8; }
 .cf-field ::placeholder { color: #8a9ab8; }
 
@@ -135,7 +135,7 @@
   border-radius: 999px;
   color: var(--heading);
   font: 500 13px var(--font-body);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
@@ -153,7 +153,7 @@
   border-radius: 12px;
   color: var(--white);
   font: 600 15px var(--font-body);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: background 0.3s ease, transform 0.3s ease;
 }
 

@@ -555,3 +555,114 @@ if (topicsGrid) {
     });
   }
 })();
+
+/* ---------- Cube click: morphs into a gold star, loops round the hero, bursts like fireworks, then comes home ---------- */
+(() => {
+  const scenes = document.querySelectorAll(".cube-scene");
+  if (!scenes.length) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const GOLDS = ["#ffd152", "#f6b600", "#ffe08a", "#e0a200", "#fff3c4"];
+  const PTS = "50,4 62,37 97,38 69,59 79,93 50,73 21,93 31,59 3,38 38,37";
+  // front face: bevelled facets (light/dark triangles from the centre) so the star looks carved, not flat
+  const tips = PTS.split(" ").map((p) => p.split(",").map(Number));
+  const facets = tips.map((p, i) => { const q = tips[(i + 1) % tips.length]; return `<polygon points="50,52 ${p} ${q}" fill="${i % 2 ? "#e0a200" : "#ffd152"}"/>`; }).join("");
+  const FRONT = `<svg viewBox="0 0 100 100"><polygon points="${PTS}" fill="#f6b600"/>${facets}<polygon points="${PTS}" fill="none" stroke="#0b2559" stroke-width="4" stroke-linejoin="round"/></svg>`;
+  const SIDE = (c) => `<svg viewBox="0 0 100 100"><polygon points="${PTS}" fill="${c}" stroke="#0b2559" stroke-width="4" stroke-linejoin="round"/></svg>`;
+  // 9 layers stacked in depth = a thick 3D star; front and back get the bevel
+  const STAR = (() => { let h = ""; const n = 9, depth = 18; for (let i = 0; i < n; i++) { const z = depth / 2 - (i * depth) / (n - 1); const face = i === 0 || i === n - 1; h += `<div style="position:absolute;inset:0;transform:translateZ(${z}px)${i === n - 1 ? " rotateY(180deg)" : ""}">${face ? FRONT : SIDE("#c98f00")}</div>`; } return `<div class="cube-star-body">${h}</div>`; })();
+  const wait = (anim) => anim.finished.catch(() => {});
+
+  scenes.forEach((scene) => {
+    scene.addEventListener("click", async () => {
+      if (still || scene.dataset.busy) return;
+      scene.dataset.busy = "1";
+      const float = scene.querySelector(".cube-float");
+      const hero = scene.closest(".hero, .mini-hero, section") || document.body;
+      const c = float.getBoundingClientRect();
+      const h = hero.getBoundingClientRect();
+      const sx = scrollX, sy = scrollY;
+      const home = { x: c.left + c.width / 2 + sx, y: c.top + c.height / 2 + sy };
+      const size = Math.min(c.width, 170);
+
+      // the star lives on the page (absolute) so it can travel across the whole hero
+      const star = document.createElement("div");
+      star.className = "cube-star";
+      star.innerHTML = STAR;
+      Object.assign(star.style, { width: size + "px", height: size + "px", left: home.x - size / 2 + "px", top: home.y - size / 2 + "px" });
+      document.body.append(star);
+
+      // 1. morph: cube shrinks and spins away while the star grows in its place
+      const out = float.animate([{ scale: 1, rotate: "0deg", opacity: 1 }, { scale: 0.2, rotate: "90deg", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+      await wait(star.animate([{ scale: 0.2, rotate: "-120deg", opacity: 0 }, { scale: 0.55, rotate: "0deg", opacity: 1 }], { duration: 650, delay: 200, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "forwards" }));
+      await wait(out);
+
+      // 2. flight: glide left, then draw one full loop round the hero
+      const cx = h.left + h.width / 2 + sx, cy = h.top + h.height / 2 + sy;
+      const rx = Math.max(h.width / 2 - size * 0.45, 80), ry = Math.max(h.height / 2 - size * 0.45, 60);
+      const start = Math.PI; // left point of the loop
+      const pts = [{ x: home.x, y: home.y }];
+      for (let i = 0; i <= 48; i++) {
+        const a = start + (i / 48) * Math.PI * 2;
+        pts.push({ x: cx + Math.cos(a) * rx, y: cy - Math.sin(a) * ry });
+      }
+      const burst = { x: cx, y: cy - ry * 0.25 };
+      pts.push(burst);
+      const trail = setInterval(() => spark(star, 0), 45);
+      await wait(star.animate(pts.map((p, i) => ({ translate: `${p.x - home.x}px ${p.y - home.y}px`, rotate: `${i * 15}deg`, scale: 0.55 })), { duration: 3200, easing: "ease-in-out", fill: "forwards" }));
+      clearInterval(trail);
+
+      // 3. fireworks: the star pops and golden sparks fly out in rings
+      star.animate([{ scale: 0.55, opacity: 1 }, { scale: 1.1, opacity: 0 }], { duration: 260, fill: "forwards" });
+      const parts = [];
+      for (let ring = 0; ring < 3; ring++) {
+        const n = 16 + ring * 6;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + ring * 0.2;
+          const d = 90 + ring * 70 + Math.random() * 30;
+          parts.push(firework(burst, a, d, ring));
+        }
+      }
+      await Promise.all(parts.map((p) => wait(p.anim)));
+
+      // 4. sparks gather back into the cube's place and the cube returns
+      await Promise.all(parts.map((p, i) => wait(p.el.animate(
+        [{ translate: p.end, opacity: 0.9, scale: 1 }, { translate: `${home.x - burst.x}px ${home.y - burst.y}px`, opacity: 0, scale: 0.3 }],
+        { duration: 900, delay: (i % 12) * 25, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" }))));
+      parts.forEach((p) => p.el.remove());
+      star.remove();
+      out.cancel();
+      await wait(float.animate([{ scale: 0.2, rotate: "-90deg", opacity: 0 }, { scale: 1.08, rotate: "0deg", opacity: 1, offset: 0.7 }, { scale: 1, opacity: 1 }], { duration: 750, easing: "cubic-bezier(.3,1.3,.5,1)" }));
+      delete scene.dataset.busy;
+    });
+  });
+
+  // tiny glowing dot left behind the flying star
+  function spark(star, _) {
+    const r = star.getBoundingClientRect();
+    const d = document.createElement("i");
+    d.className = "cube-spark";
+    d.style.left = r.left + r.width / 2 + scrollX + "px";
+    d.style.top = r.top + r.height / 2 + scrollY + "px";
+    d.style.background = GOLDS[(Math.random() * GOLDS.length) | 0];
+    document.body.append(d);
+    d.animate([{ scale: 1, opacity: 0.9 }, { scale: 0.2, opacity: 0, translate: `0 ${10 + Math.random() * 14}px` }], { duration: 700, easing: "ease-out" }).finished.then(() => d.remove());
+  }
+
+  // one firework spark: shoots out, slows and drops a little like gravity
+  function firework(o, a, d, ring) {
+    const el = document.createElement("i");
+    el.className = "cube-spark is-burst";
+    el.style.left = o.x + "px";
+    el.style.top = o.y + "px";
+    el.style.background = GOLDS[(ring + ((Math.random() * 3) | 0)) % GOLDS.length];
+    document.body.append(el);
+    const x = Math.cos(a) * d, y = Math.sin(a) * d;
+    const end = `${x}px ${y + 26}px`;
+    const anim = el.animate([
+      { translate: "0 0", scale: 0.4, opacity: 1 },
+      { translate: `${x * 0.85}px ${y * 0.85}px`, scale: 1.2, opacity: 1, offset: 0.45 },
+      { translate: end, scale: 1, opacity: 0.9 }
+    ], { duration: 1100 + ring * 120, easing: "cubic-bezier(.15,.8,.3,1)", fill: "forwards" });
+    return { el, anim, end };
+  }
+})();

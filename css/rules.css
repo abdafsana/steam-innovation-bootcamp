@@ -153,7 +153,7 @@
   padding: 12px 20px;
   border-radius: 999px;
   font: 600 15px var(--font-body);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: background 0.3s ease, opacity 0.3s ease;
 }
 
