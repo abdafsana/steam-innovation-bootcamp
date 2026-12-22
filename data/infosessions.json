@@ -1,0 +1,16 @@
+{
+  "sessions": [
+    { "day": "14", "month": "Yanvar", "school": "20 nömrəli məktəb", "place": "Nəsimi rayonu", "time": "15:00", "status": "Planlaşdırılıb" },
+    { "day": "17", "month": "Yanvar", "school": "6 nömrəli məktəb", "place": "Yasamal rayonu", "time": "14:30", "status": "Planlaşdırılıb" },
+    { "day": "21", "month": "Yanvar", "school": "Lider liseyi", "place": "Xətai rayonu", "time": "16:00", "status": "Planlaşdırılıb" },
+    { "day": "24", "month": "Yanvar", "school": "134 nömrəli məktəb", "place": "Binəqədi rayonu", "time": "13:00", "status": "Planlaşdırılıb" },
+    { "day": "28", "month": "Yanvar", "school": "Fizika-riyaziyyat liseyi", "place": "Səbail rayonu", "time": "15:30", "status": "Planlaşdırılıb" },
+    { "day": "31", "month": "Yanvar", "school": "245 nömrəli məktəb", "place": "Nərimanov rayonu", "time": "14:00", "status": "Planlaşdırılıb" }
+  ],
+  "online": {
+    "label": "Onlayn · Zoom",
+    "meetingId": "000 000 0000",
+    "password": "steam2026",
+    "link": "https://zoom.us/"
+  }
+}
