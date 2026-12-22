@@ -65,3 +65,8 @@ a {
 ul {
   list-style: none;
 }
+
+.hero-cube {
+  width: 250px;
+  height: 250px;
+}
