@@ -25,7 +25,7 @@ if (cube && !reduceMotion) {
     const seconds = time / 1000;
 
     const sideways = 45 + seconds * 30;               // keeps turning
-   const upDown = 65 + Math.sin(seconds * 0.6) * 12; // small tilt, always shows 3 sides
+    const upDown = 65 + Math.sin(seconds * 0.6) * 12; // small tilt, always shows 3 sides
 
     cube.cameraOrbit = `${sideways}deg ${upDown}deg auto`;
     requestAnimationFrame(moveCube);
@@ -570,7 +570,7 @@ if (topicsGrid) {
   const SIDE = (c) => `<svg viewBox="0 0 100 100"><polygon points="${PTS}" fill="${c}" stroke="#0b2559" stroke-width="4" stroke-linejoin="round"/></svg>`;
   // 9 layers stacked in depth = a thick 3D star; front and back get the bevel
   const STAR = (() => { let h = ""; const n = 9, depth = 18; for (let i = 0; i < n; i++) { const z = depth / 2 - (i * depth) / (n - 1); const face = i === 0 || i === n - 1; h += `<div style="position:absolute;inset:0;transform:translateZ(${z}px)${i === n - 1 ? " rotateY(180deg)" : ""}">${face ? FRONT : SIDE("#c98f00")}</div>`; } return `<div class="cube-star-body">${h}</div>`; })();
-  const wait = (anim) => anim.finished.catch(() => {});
+  const wait = (anim) => anim.finished.catch(() => { });
 
   scenes.forEach((scene) => {
     scene.addEventListener("click", async () => {
@@ -666,3 +666,16 @@ if (topicsGrid) {
     return { el, anim, end };
   }
 })();
+// ===== PROQRAM TABLARI =====
+const agendaTabs = document.querySelectorAll('.agenda-tab');
+const agendaCards = document.querySelectorAll('.agenda-card');
+
+agendaTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    agendaTabs.forEach((t) => t.classList.remove('is-active'));
+    agendaCards.forEach((c) => c.classList.remove('is-active'));
+
+    tab.classList.add('is-active');
+    document.getElementById(tab.dataset.tab).classList.add('is-active');
+  });
+});
