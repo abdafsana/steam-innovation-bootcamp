@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEAM Innovation Bootcamp – Komanda qeydiyyatı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="team">
+<header class="topbar"><div class="container-reg"><a class="brand" href="index.html" aria-label="STEAM Innovation Bootcamp"><img class="logo-mark" src="assets/img/logo-mark-light.svg" alt=""><span><b>STEAM</b><small>INNOVATION BOOTCAMP</small></span></a></div></header>
+<main class="container-reg form-wrap d-flex flex-column gap-3">
+  <div class="d-flex flex-column gap-1">
+    <h1 data-i18n="t.title"></h1>
+    <p class="sub" data-i18n="t.sub"></p>
+  </div>
+  <div><div class="info-pill"><i class="i" data-icon="info"></i><span data-i18n="t.info"></span></div></div>
+
+  <section class="panel pad d-flex flex-column gap-3" aria-labelledby="team-h">
+    <div class="panel-title" id="team-h"><i class="i" data-icon="users"></i><span data-i18n="t.team"></span></div>
+    <div class="row rowf"><div class="col-12 col-md-6 col-lg-4">
+      <div class="field" id="team-field">
+        <label class="f-label" for="team-name"><span data-i18n="t.name"></span><i>*</i></label>
+        <input class="f-in" id="team-name" maxlength="40" autocomplete="off">
+        <div class="f-err" role="alert"><i class="i" data-icon="alert"></i><span></span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <div id="members" class="d-flex flex-column gap-3"></div>
+
+  <button type="button" class="add-member" id="add-member"><span class="plus"><i class="i" data-icon="plus"></i></span><b></b><span data-i18n="m.add.o"></span></button>
+
+  <div class="d-flex align-items-center justify-content-between gap-3">
+    <a class="btn-sec" href="choose.html" data-i18n="back"></a>
+    <button type="button" class="btn-pri" id="submit"><span data-i18n="btn.finish"></span><i class="i" data-icon="arrow"></i></button>
+  </div>
+</main>
+<footer class="container-reg"><div class="page-foot"><button type="button" data-feedback><i class="i" data-icon="message"></i><span data-i18n="feedback"></span></button></div></footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script src="js/forms.js"></script>
+</body>
+</html>
