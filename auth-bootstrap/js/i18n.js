@@ -68,8 +68,8 @@ const D={az:{
  'r.tok.tag':'Registration complete','r.team.t':'Congratulations! Your team is registered','r.team.d':'Personal profile links were e-mailed to the {n} members of team {team}. Payment is confirmed and your place is reserved.','r.team.go':'Go to the team page',
  'r.solo.t':'Congratulations! Registration complete','r.solo.d':'Payment is confirmed. The organizers will place you in a team and e-mail you about your team.','r.solo.rules':'Read the rules'
 }};
-const KEY='steam.lang';
-function get(){try{return localStorage.getItem(KEY)||'az'}catch(e){return 'az'}}
+const KEY='lang'; // same key as the main site (js/i18n.js)
+function get(){try{return localStorage.getItem(KEY)==='en'?'en':'az'}catch(e){return 'az'}}
 let lang=get();
 function t(k,vars){let v=(D[lang]&&D[lang][k]);if(v===undefined)v=D.az[k];if(v===undefined)return k;if(typeof v==='string'&&vars)for(const x in vars)v=v.replace('{'+x+'}',vars[x]);return v}
 function apply(root){
