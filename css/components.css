@@ -3659,3 +3659,313 @@ html {
   filter: blur(2px);
   pointer-events: none;
 }
+
+/* ---------- Responsive fixes (tablet & phone) ---------- */
+@media (max-width: 1024px) {
+  .countdown-card {
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+
+  .hero-location {
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .info-track .info-card {
+    width: min(290px, 82vw);
+  }
+
+  .info-card {
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .info-card > :last-child {
+    min-width: 0;
+  }
+
+  .info-date {
+    width: 70px;
+  }
+
+  .info-day {
+    font-size: 24px;
+  }
+
+  .info-school {
+    font-size: 16px;
+  }
+
+  .rule-card {
+    --tilt: 0deg;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-location {
+    display: block;
+  }
+
+  .hero-location svg {
+    display: inline;
+    margin-right: 6px;
+    vertical-align: -3px;
+  }
+}
+
+/* cube fits inside the smaller arch */
+@media (max-width: 1024px) {
+  .hero-arch .cube-scene {
+    --size: 140px;
+    width: 260px;
+    height: 260px;
+    margin-inline: auto;
+  }
+
+  .hero-arch .cube-glow {
+    width: 210px;
+  }
+}
+
+/* laptops: narrower arch and a compact countdown so they never overlap */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .hero-inner {
+    gap: 24px;
+  }
+
+  .hero-arch {
+    width: 340px;
+    height: 480px;
+    border-radius: 170px 170px 0 0;
+  }
+
+  .hero-arch::after {
+    border-radius: 154px 154px 0 0;
+  }
+
+  .hero-arch .cube-scene {
+    --size: 150px;
+    width: 280px;
+    height: 280px;
+  }
+
+  .hero-arch .cube-glow {
+    width: 220px;
+  }
+
+  .countdown-card {
+    justify-self: stretch;
+    min-width: 0;
+    padding: 22px 16px 16px;
+  }
+
+  .countdown-box {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .countdown-number {
+    font-size: clamp(22px, 2.2vw, 30px);
+  }
+
+  .countdown-label {
+    letter-spacing: 0.15em;
+  }
+}
+
+/* ---------- Mobile / tablet menu ---------- */
+@media (max-width: 1024px) {
+  .nav {
+    position: relative;
+  }
+
+  /* hamburger that turns into an X */
+  .nav-toggle {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    font-size: 0;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .nav-toggle::before,
+  .nav-toggle::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--white);
+    transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.3s;
+  }
+
+  .nav-toggle::before {
+    top: 14px;
+    box-shadow: 0 7px 0 var(--white);
+  }
+
+  .nav-toggle::after {
+    top: 28px;
+  }
+
+  .nav-toggle[aria-expanded="true"] {
+    border-color: var(--yellow);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-toggle[aria-expanded="true"]::before {
+    background: var(--yellow);
+    box-shadow: none;
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"]::after {
+    background: var(--yellow);
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* drop-down panel */
+  .nav-menu,
+  .nav-menu.open {
+    display: grid;
+    gap: 18px;
+    position: absolute;
+    inset: calc(100% + 8px) 16px auto;
+    padding: 14px;
+    background: var(--white);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(4, 18, 48, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+  }
+
+  .nav-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .nav-links {
+    display: grid;
+    gap: 4px;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    counter-reset: nav;
+  }
+
+  .nav-links a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    color: var(--navy);
+    font: 700 16px var(--font-heading);
+    counter-increment: nav;
+  }
+
+  /* small yellow hexagon with the item number */
+  .nav-links a::before {
+    content: counter(nav, decimal-leading-zero);
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 34px;
+    flex-shrink: 0;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: var(--soft-blue-bg);
+    color: var(--blue);
+    font: 800 11px var(--font-body);
+  }
+
+  .nav-links a::after {
+    content: "→";
+    margin-left: auto;
+    color: var(--blue);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: var(--soft-blue-bg);
+    color: var(--navy);
+  }
+
+  .nav-links a:hover::after,
+  .nav-links a.active::after {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav-links a.active::before {
+    background: var(--yellow);
+    color: var(--navy);
+  }
+
+  /* items slide in one after another */
+  .nav-menu.open .nav-links li {
+    animation: nav-item-in 0.4s ease both;
+  }
+
+  .nav-menu.open .nav-links li:nth-child(2) { animation-delay: 0.04s; }
+  .nav-menu.open .nav-links li:nth-child(3) { animation-delay: 0.08s; }
+  .nav-menu.open .nav-links li:nth-child(4) { animation-delay: 0.12s; }
+  .nav-menu.open .nav-links li:nth-child(5) { animation-delay: 0.16s; }
+  .nav-menu.open .nav-links li:nth-child(6) { animation-delay: 0.2s; }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: var(--navy);
+    border-radius: 18px;
+  }
+
+  .nav-actions .btn-register {
+    flex: 1;
+    padding: 13px 20px;
+    text-align: center;
+  }
+}
+
+@media (min-width: 620px) and (max-width: 1024px) {
+  .nav-menu,
+  .nav-menu.open {
+    left: auto;
+    width: 360px;
+  }
+}
+
+@keyframes nav-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu.open .nav-links li {
+    animation: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .nav-menu .nav-links,
+  .nav-menu .nav-actions {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
