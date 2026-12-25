@@ -547,7 +547,7 @@ if (topicsGrid) {
     });
   });
 
-  // coming from another page (rules.html → index.html#agenda): glide after load
+  // coming from another page (rules.html → index.html#program): glide after load
   if (location.hash && document.querySelector(location.hash) && !document.querySelector(location.hash).matches(".rp-panel")) {
     window.addEventListener('load', () => {
       window.scrollTo(0, 0);
