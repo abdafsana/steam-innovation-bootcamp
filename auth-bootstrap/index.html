@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEAM Innovation Bootcamp – Xoş gəldiniz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="auth-bg">
+  <section class="card-modal" id="welcome" aria-labelledby="w-title">
+    <div class="d-flex align-items-center justify-content-between gap-2">
+      <a class="brand" href="index.html" aria-label="STEAM Innovation Bootcamp">
+        <img class="logo-mark" src="assets/img/logo-mark.svg" alt="">
+        <span><b>STEAM</b><small>INNOVATION BOOTCAMP</small></span>
+      </a>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="az">AZ</button><button type="button" data-lang="en">EN</button></div>
+    </div>
+    <div class="head"><i class="i" data-icon="bulb"></i><div><h2 id="w-title" data-i18n="w.title"></h2><p data-i18n="w.sub"></p></div></div>
+    <div class="progress-seg" id="progress" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="d-flex flex-column gap-3" id="sections"></div>
+    <label class="consent disabled" id="consent">
+      <input type="checkbox" id="agree" disabled>
+      <span class="box"><i class="i" data-icon="check"></i></span>
+      <span data-i18n="agree"></span>
+    </label>
+    <button class="btn-main" id="continue" type="button" disabled><i class="i" data-icon="lock"></i><span data-i18n="cont"></span></button>
+    <p class="note" id="hint" data-i18n="hint"></p>
+  </section>
+
+  <section class="card-modal wide scroll" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="topline">
+      <button class="back" type="button" id="sheet-back"><i class="i" data-icon="left"></i><span data-i18n="back"></span></button>
+      <span class="counter" id="sheet-count"></span>
+      <button class="xbtn" type="button" id="sheet-x" aria-label="Close"><i class="i" data-icon="x"></i></button>
+    </div>
+    <div class="head"><i class="i" id="sheet-icon"></i><div><h2 id="sheet-title"></h2><p id="sheet-sub"></p></div></div>
+    <ul class="rules" id="sheet-list"></ul>
+    <button class="btn-main" type="button" id="sheet-done"><i class="i" data-icon="check"></i><span data-i18n="markread"></span></button>
+    <p class="note" id="sheet-note"></p>
+  </section>
+</main>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script src="js/welcome.js"></script>
+</body>
+</html>
