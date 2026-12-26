@@ -8,6 +8,7 @@
   const next = document.querySelector('[data-rp-next]');
   const count = document.querySelector('[data-rp-count]');
   let current = 0;
+  document.documentElement.style.overflowAnchor = 'none'; // panel height changes must not shift the page
 
   function show(i, scroll) {
     current = Math.max(0, Math.min(panels.length - 1, i));
@@ -17,7 +18,14 @@
     prev.disabled = current === 0;
     next.disabled = current === panels.length - 1;
     history.replaceState(null, '', '#' + panels[current].id);
-    if (scroll) document.querySelector('.rp-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll) {
+      // keep the page where it is; only bring the card back if its top is out of view
+      const card = document.querySelector('.rp-card');
+      const header = document.querySelector('.site-header');
+      const off = (header ? header.offsetHeight : 0) + 16;
+      const top = card.getBoundingClientRect().top;
+      if (top < off - 40) window.scrollTo({ top: top + window.scrollY - off, behavior: 'smooth' });
+    }
   }
 
   function fromHash() {
@@ -25,7 +33,7 @@
     return i < 0 ? 0 : i;
   }
 
-  links.forEach((a, n) => a.addEventListener('click', e => { e.preventDefault(); show(n, true); }));
+  links.forEach((a, n) => a.addEventListener('click', e => { e.preventDefault(); show(n, false); })); // sidebar: page stays where it is
   prev.addEventListener('click', () => show(current - 1, true));
   next.addEventListener('click', () => show(current + 1, true));
   window.addEventListener('hashchange', () => show(fromHash()));

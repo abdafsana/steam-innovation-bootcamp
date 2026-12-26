@@ -508,18 +508,19 @@ if (topicsGrid) {
   function glideTo(target) {
     const start = window.scrollY;
     const offset = header ? header.offsetHeight + 10 : 0;
-    const end = target.getBoundingClientRect().top + start - offset;
-    const distance = end - start;
-    const duration = Math.min(1400, Math.max(700, Math.abs(distance) * 0.35));
+    // measured again on every frame: images loading above the target can move it while gliding
+    const endNow = () => target.getBoundingClientRect().top + window.scrollY - offset;
+    const duration = Math.min(1400, Math.max(700, Math.abs(endNow() - start) * 0.35));
     let t0 = null;
 
-    if (reduceMotion) { window.scrollTo(0, end); return; }
+    if (reduceMotion) { window.scrollTo(0, endNow()); return; }
 
     function step(now) {
       if (t0 === null) t0 = now;
       const p = Math.min((now - t0) / duration, 1);
-      window.scrollTo(0, start + distance * ease(p));
+      window.scrollTo(0, start + (endNow() - start) * ease(p));
       if (p < 1) requestAnimationFrame(step);
+      else setTimeout(() => window.scrollTo(0, endNow()), 300); // final correction after late layout shifts
     }
     requestAnimationFrame(step);
   }
@@ -528,6 +529,7 @@ if (topicsGrid) {
     link.addEventListener('click', e => {
       const id = link.getAttribute('href');
       if (id.length < 2) return;
+      if (link.closest("[data-rp-nav]")) return; // rules page tabs: rules.js handles them
       const target = document.querySelector(id);
       if (!target) return;
       e.preventDefault();
@@ -549,6 +551,7 @@ if (topicsGrid) {
 
   // coming from another page (rules.html → index.html#program): glide after load
   if (location.hash && document.querySelector(location.hash) && !document.querySelector(location.hash).matches(".rp-panel")) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.addEventListener('load', () => {
       window.scrollTo(0, 0);
       setTimeout(() => glideTo(document.querySelector(location.hash)), 150);
