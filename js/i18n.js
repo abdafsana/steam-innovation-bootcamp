@@ -92,7 +92,6 @@
     "Rəylərin toplanması": "Feedback", "Rəy": "Feedback", "Günün yekunu və iştirakçılardan rəy sorğusu.": "Wrap-up of the day and a feedback survey for participants.",
     "2-ci günün proqramı əlavə ediləcək.": "The day 2 programme will be added.", "3-cü günün proqramı əlavə ediləcək.": "The day 3 programme will be added.",
     "4-cü günün proqramı əlavə ediləcək.": "The day 4 programme will be added.",
-    "Foto və videolar": "Photos and videos", "Bootcamp-dan foto və videolar tezliklə burada paylaşılacaq. Hələlik bizi sosial şəbəkələrdə izləyin.": "Photos and videos from the Bootcamp will be shared here soon. Until then, follow us on social media.",
     "1-Cİ GÜN": "DAY 1", "2-Cİ GÜN": "DAY 2", "3-CÜ GÜN": "DAY 3", "4-CÜ GÜN": "DAY 4",
     "AI, mühəndislik və elektronika": "AI, engineering and electronics",
     "Süni intellektin əsasları və AI alətlərinin layihələrdə istifadəsi.": "AI basics and using AI tools in projects.",

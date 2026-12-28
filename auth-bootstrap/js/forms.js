@@ -74,7 +74,7 @@
     el.classList.toggle('has-error',err);el.classList.toggle('missing',missing);
     $('.m-head',el).setAttribute('aria-expanded',open);
     const w=m.name.trim().split(/\s+/).filter(Boolean);
-    const title=w.length>=2?`${w[1]} ${w[0]}`:w[0]||'';
+    const title=w.join(" "); // shown as typed: Soyad Ad Ata adı
     const nm=$('.m-name',el);
     if(title)nm.innerHTML=`<b>${esc(title)}</b>`;
     else nm.innerHTML=`<b>${ord(i+1)}</b><small>${i<MIN_TEAM?t('m.empty'):t('m.opt')}</small>`;
@@ -172,6 +172,8 @@
     renderAll();
     const tn=$('#team-name');if(tn)tn.addEventListener('blur',()=>{if(S.team.trim())return;S.teamErr=true;paintTeam()});
   });
+  // back/forward cache would bring back a form that already shows errors: load it fresh instead
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   document.addEventListener('langchange',()=>{
     renderAll();paintTeam();
   });

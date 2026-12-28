@@ -2,6 +2,8 @@
   const q=(location.hash.slice(1)||new URLSearchParams(location.search).get('state')||'duplicate');
   let ctx={team:'Code Eagles',n:5,back:'team.html'};
   try{ctx={...ctx,...JSON.parse(sessionStorage.getItem('steam.result')||'{}')}}catch(e){}
+  // registration finished: a new registration starts with all info sections unread again
+  if(/success$/.test(q)){try{sessionStorage.removeItem('steam.read')}catch(e){}}
   const check=Icons.html('check');
   const C={
     'duplicate':{art:'duplicate',tag:['warn','r.dup.tag'],t:'r.dup.t',d:'r.dup.d',a:[['pri','r.home','../index.html'],['sec','r.write','mailto:bootcamp@edu.az']]},
