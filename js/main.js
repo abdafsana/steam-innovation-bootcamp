@@ -797,6 +797,8 @@ agendaTabs.forEach((tab) => {
   new MutationObserver(movePill).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', movePill);
+  // text changes size (AZ ↔ EN, fonts): keep the pill on the item
+  if (window.ResizeObserver) { const ro = new ResizeObserver(movePill); links.forEach(l => ro.observe(l)); }
   window.addEventListener('load', () => { movePill(); onScroll(); });
   if (document.fonts) document.fonts.ready.then(movePill);
   movePill(); onScroll();
