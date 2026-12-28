@@ -1,0 +1,40 @@
+# Render setup: one web service serves the whole site + backend.
+# Secrets (DATABASE_URL, APP_SECRET) are typed into Render's dashboard, never stored here.
+services:
+  - type: web
+    name: steam-innovation-bootcamp
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/stats
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_SECRET
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: FILE_STORAGE
+        value: db
+      - key: PAYMENT_PROVIDER
+        value: mock
+      - key: MAIL_MODE
+        value: outbox
+      - key: PRICE_SOLO_AZN
+        value: "200"
+      - key: PRICE_TEAM_AZN
+        value: "500"
+      - key: MAX_STUDENTS
+        value: "100"
+      - key: MAX_TEAMS
+        value: "20"
+      - key: REGISTRATION_DEADLINE
+        value: "2027-01-31T23:59:00+04:00"

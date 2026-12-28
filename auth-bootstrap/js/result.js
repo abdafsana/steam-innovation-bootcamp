@@ -19,7 +19,7 @@
     const tag=document.getElementById('tag');tag.className='tag '+c.tag[0];tag.innerHTML=(c.tag[2]?check:'')+t(c.tag[1]);
     document.getElementById('title').textContent=t(c.t);
     document.getElementById('text').textContent=t(c.d,{team:ctx.team||'—',n:ctx.n});
-    document.getElementById('actions').innerHTML=c.a.map(([k,l,h])=>`<a class="r-btn ${k}" href="${h==='BACK'?ctx.back:(h||ctx.back)}">${t(l)}</a>`).join('');
+    document.getElementById('actions').innerHTML=c.a.map(([k,l,h])=>`<a class="r-btn ${k}" href="${h==='BACK'?ctx.back:(h||ctx.retry||ctx.back)}">${t(l)}</a>`).join('');
     document.title='STEAM Innovation Bootcamp – '+t(c.t);
   }
   document.addEventListener('DOMContentLoaded',render);

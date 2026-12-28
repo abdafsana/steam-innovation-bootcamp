@@ -18,6 +18,8 @@
     "Öyrən, Düşün, Yarat, Paylaş, Yarış, Parla": "Learn, Think, Create, Share, Compete, Shine",
     "Qeydiyyatın bağlanmasına": "Registration closes in", "Gün": "Days", "Saat": "Hours", "Dəqiqə": "Minutes", "Saniyə": "Seconds",
     "şagird": "students", "komanda": "teams",
+    "şagird yeri qalıb": "student places left", "komanda yeri qalıb": "team places left",
+    "Qeydiyyat bağlıdır": "Registration closed",
 
     // about
     "Bootcamp haqqında": "About the Bootcamp", "Fikrini layihəyə çevir": "Turn your idea into a project",
@@ -144,7 +146,11 @@
     "İnfosessiya": "Info session", "Tərəfdaşlıq": "Partnership", "Digər": "Other", "Mövzu seç.": "Choose a topic.",
     "Mesaj": "Message", "Mesaj ən azı 10 simvol olmalıdır.": "The message must be at least 10 characters.", "Mesajı göndər": "Send message",
     "məs. Aysel Məmmədova": "e.g. Aysel Mammadova", "Sualınızı və ya mesajınızı yazın...": "Write your question or message...",
-    "E-poçt proqramın açıldı — mesajı oradan göndər. Təşəkkür edirik!": "Your email app has opened — send the message from there. Thank you!",
+    "Göndərilir…": "Sending…",
+    "Mesajın göndərildi. Tezliklə cavab verəcəyik. Təşəkkür edirik!": "Your message was sent. We will reply soon. Thank you!",
+    "Mesaj göndərilmədi. Xanaları yoxlayıb yenidən cəhd edin.": "The message was not sent. Check the fields and try again.",
+    "Çox sayda cəhd edildi. 10 dəqiqə sonra yenidən yoxlayın.": "Too many attempts. Please try again in 10 minutes.",
+    "Serverə qoşulmaq alınmadı. Bir az sonra yenidən cəhd edin.": "Could not reach the server. Please try again shortly.",
 
     // rules page
     "Qaydalar — STEAM Innovation Bootcamp": "Rules — STEAM Innovation Bootcamp", "Bootcamp qaydaları": "Bootcamp rules", "Bu səhifədə": "On this page",

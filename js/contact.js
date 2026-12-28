@@ -1,10 +1,9 @@
-// Contact form: checks every field, then opens the visitor's mail app with the message filled in.
-// There is no server yet, so the message is sent by email (mailto) to the address below.
+// Contact form: checks every field, then sends the message to the backend (/api/contact).
 (function () {
   const form = document.querySelector('[data-contact-form]');
   if (!form) return;
 
-  const TO = 'bootcamp@edu.az';
+  const API = (window.STEAM_API_BASE || '').replace(/\/$/, '');
   const status = form.querySelector('[data-cf-status]');
   const counter = form.querySelector('[data-cf-count]');
   const topic = form.elements.topic;
@@ -53,17 +52,42 @@
       return;
     }
 
-    const name = form.elements.name.value.trim();
-    const email = form.elements.email.value.trim();
-    const subject = '[' + topic.value + '] ' + name;
-    const body = message.value.trim() + '\n\n—\n' + name + '\n' + email;
+    const btn = form.querySelector('[type=submit]');
+    btn.disabled = true;
+    status.className = 'cf-status';
+    status.textContent = 'Göndərilir…';
 
-    window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-
-    status.className = 'cf-status is-ok';
-    status.textContent = 'E-poçt proqramın açıldı — mesajı oradan göndər. Təşəkkür edirik!';
-    form.reset();
-    syncChips();
-    counter.textContent = '0 / ' + message.maxLength;
+    fetch(API + '/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        topic: topic.value,
+        message: message.value.trim(),
+        website: form.elements.website ? form.elements.website.value : '',
+      }),
+    })
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        btn.disabled = false;
+        if (!ok || d.status !== 'ok') {
+          status.className = 'cf-status is-bad';
+          status.textContent = d.status === 'rate_limited'
+            ? 'Çox sayda cəhd edildi. 10 dəqiqə sonra yenidən yoxlayın.'
+            : 'Mesaj göndərilmədi. Xanaları yoxlayıb yenidən cəhd edin.';
+          return;
+        }
+        status.className = 'cf-status is-ok';
+        status.textContent = 'Mesajın göndərildi. Tezliklə cavab verəcəyik. Təşəkkür edirik!';
+        form.reset();
+        syncChips();
+        counter.textContent = '0 / ' + message.maxLength;
+      })
+      .catch(() => {
+        btn.disabled = false;
+        status.className = 'cf-status is-bad';
+        status.textContent = 'Serverə qoşulmaq alınmadı. Bir az sonra yenidən cəhd edin.';
+      });
   });
 })();

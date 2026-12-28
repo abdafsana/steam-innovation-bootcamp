@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — STEAM Innovation Bootcamp</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <section id="login" class="login" hidden>
+    <form class="card" id="login-form" autocomplete="on">
+      <h1>Admin girişi</h1>
+      <label>İstifadəçi adı<input name="username" autocomplete="username" required></label>
+      <label>Parol<input name="password" type="password" autocomplete="current-password" required></label>
+      <label>Authenticator kodu<input name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required></label>
+      <button>Daxil ol</button>
+      <p class="err" id="login-err" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <header class="top">
+      <b>STEAM Bootcamp · Admin</b>
+      <nav>
+        <button data-tab="regs" class="on">Qeydiyyatlar</button>
+        <button data-tab="msgs">Mesajlar</button>
+        <button data-tab="audit" data-owner>Audit</button>
+      </nav>
+      <span id="who"></span>
+      <a id="export-xlsx" data-owner href="/api/admin/export.xlsx">Excel yüklə</a>
+      <button id="logout">Çıxış</button>
+    </header>
+    <main id="view"></main>
+  </section>
+  <script src="admin.js"></script>
+</body>
+</html>

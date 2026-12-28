@@ -739,6 +739,56 @@ agendaTabs.forEach((tab) => {
     document.getElementById(tab.dataset.tab).classList.add('is-active');
   });
 });
+/* ---------- Live places left + countdown (from the backend's /api/stats) ---------- */
+(function () {
+  const card = document.querySelector(".countdown-card");
+  if (!card) return;
+  const API = (window.STEAM_API_BASE || "").replace(/\/$/, "");
+  const cd = (k) => card.querySelector(`[data-cd="${k}"]`);
+  const left = (k) => card.querySelector(`[data-left="${k}"]`);
+  const label = card.querySelector(".countdown-label");
+  const two = (n) => String(n).padStart(2, "0");
+  let deadline = null;
+  let timer = null;
+
+  function tick() {
+    const ms = deadline - Date.now();
+    if (ms <= 0) {
+      ["days", "hours", "minutes", "seconds"].forEach((k) => (cd(k).textContent = "00"));
+      label.textContent = "Qeydiyyat bağlıdır";
+      clearInterval(timer);
+      return;
+    }
+    const s = Math.floor(ms / 1000);
+    cd("days").textContent = two(Math.floor(s / 86400));
+    cd("hours").textContent = two(Math.floor((s % 86400) / 3600));
+    cd("minutes").textContent = two(Math.floor((s % 3600) / 60));
+    cd("seconds").textContent = two(s % 60);
+  }
+
+  function load() {
+    fetch(API + "/api/stats", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((s) => {
+        left("students").textContent = s.studentsLeft;
+        left("teams").textContent = s.teamsLeft;
+        if (!s.open || s.studentsLeft === 0) label.textContent = "Qeydiyyat bağlıdır";
+        const d = Date.parse(s.deadline);
+        if (d && d !== deadline) {
+          deadline = d;
+          clearInterval(timer);
+          tick();
+          timer = setInterval(tick, 1000);
+        }
+      })
+      .catch(() => {}); // no backend (e.g. a static preview): keep the numbers written in the page
+  }
+
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 20000); // places refresh every 20 seconds
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+})();
+
 /* ---------- Navbar: the blue pill slides to the section being looked at ---------- */
 (function () {
   const list = document.querySelector('.nav-links');
@@ -803,4 +853,7 @@ agendaTabs.forEach((tab) => {
   if (document.fonts) document.fonts.ready.then(movePill);
   movePill(); onScroll();
 })();
+
+
+
 
