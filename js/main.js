@@ -550,7 +550,29 @@ if (topicsGrid) {
   });
 
   // coming from another page (rules.html → index.html#program): glide after load
-  if (location.hash && document.querySelector(location.hash) && !document.querySelector(location.hash).matches(".rp-panel")) {
+  // a page reload keeps the place the user was at: remember the section on screen and how far into it
+  const reloaded = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload';
+  const posKey = 'scroll:' + location.pathname;
+  window.addEventListener('pagehide', () => {
+    const secs = [...document.querySelectorAll('main section[id], main section')];
+    let s = null;
+    for (const el of secs) if (el.getBoundingClientRect().top <= 1) s = el;
+    const i = s ? secs.indexOf(s) : -1;
+    const off = s ? -s.getBoundingClientRect().top : window.scrollY;
+    try { sessionStorage.setItem(posKey, JSON.stringify({ i, off })); } catch (e) { }
+  });
+  if (reloaded) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    let p = null; try { p = JSON.parse(sessionStorage.getItem(posKey)); } catch (e) { }
+    const restore = () => {
+      if (!p) return;
+      const secs = [...document.querySelectorAll('main section[id], main section')];
+      const s = secs[p.i];
+      window.scrollTo(0, s ? s.getBoundingClientRect().top + window.scrollY + p.off : p.off);
+    };
+    window.addEventListener('load', () => { restore(); setTimeout(restore, 400); }); // again after late layout changes
+  }
+  if (!reloaded && location.hash && document.querySelector(location.hash) && !document.querySelector(location.hash).matches(".rp-panel")) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.addEventListener('load', () => {
       window.scrollTo(0, 0);

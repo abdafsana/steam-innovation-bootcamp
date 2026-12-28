@@ -41,7 +41,10 @@
   show(fromHash());
 
   // the #hash only picks the panel; always open the page at the top so the hero shows
-  history.scrollRestoration = "manual";
-  window.scrollTo(0, 0);
-  window.addEventListener("load", () => window.scrollTo(0, 0));
+  // (a reload keeps the place the user was at)
+  if ((performance.getEntriesByType('navigation')[0] || {}).type !== 'reload') {
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    window.addEventListener("load", () => window.scrollTo(0, 0));
+  }
 })();
