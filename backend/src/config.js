@@ -22,6 +22,8 @@ export const config = {
     pass: (process.env.SMTP_PASS || '').replace(/\s+/g, ''), // Gmail shows app passwords with spaces
   },
   contactNotifyTo: process.env.CONTACT_NOTIFY_TO || 'bootcamp@edu.az',
+  // ADMIN_2FA=off: admin login with username + password only (no 6-digit code)
+  admin2fa: (process.env.ADMIN_2FA || 'on').toLowerCase() !== 'off',
   sessionHours: num(process.env.SESSION_HOURS, 8),
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   eventDates: process.env.EVENT_DATES || 'Tarix tezliklə elan olunacaq',

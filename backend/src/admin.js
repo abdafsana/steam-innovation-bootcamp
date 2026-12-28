@@ -49,7 +49,10 @@ const loginLimiter = rateLimit({
   message: { error: 'Too many attempts. Try again in 15 minutes.' },
 });
 
-const FAIL = { error: 'Wrong username, password or code.' };
+const FAIL = { error: config.admin2fa ? 'Wrong username, password or code.' : 'Wrong username or password.' };
+
+// tells the login page whether to ask for the 6-digit code
+router.get('/api/admin/login-options', (req, res) => res.json({ code: config.admin2fa }));
 
 router.post('/api/admin/login', loginLimiter, express.json({ limit: '2kb' }), async (req, res) => {
   const username = String(req.body?.username || '').trim().toLowerCase().slice(0, 64);
@@ -66,7 +69,9 @@ router.post('/api/admin/login', loginLimiter, express.json({ limit: '2kb' }), as
   }
 
   const passOk = verifyPassword(password, admin ? admin.password_hash : DUMMY_HASH);
-  const step = admin && passOk ? verifyTotp(decrypt(admin.totp_secret), code, Number(admin.last_totp_step)) : null;
+  const step = !(admin && passOk) ? null
+    : config.admin2fa ? verifyTotp(decrypt(admin.totp_secret), code, Number(admin.last_totp_step))
+    : Number(admin.last_totp_step) || 0;
 
   if (!admin || !passOk || step === null) {
     if (admin) {

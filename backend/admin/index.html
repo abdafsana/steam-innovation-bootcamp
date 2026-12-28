@@ -13,7 +13,7 @@
       <h1>Admin girişi</h1>
       <label>İstifadəçi adı<input name="username" autocomplete="username" required></label>
       <label>Parol<input name="password" type="password" autocomplete="current-password" required></label>
-      <label>Authenticator kodu<input name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required></label>
+      <label id="code-field">Authenticator kodu<input name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required></label>
       <button>Daxil ol</button>
       <p class="err" id="login-err" role="alert"></p>
     </form>

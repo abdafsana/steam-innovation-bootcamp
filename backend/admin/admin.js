@@ -92,5 +92,10 @@
     try { await api(`/api/admin/registrations/${id}/cancel`, { method: 'POST' }); open('regs'); } catch (err) { alert(err.message); }
   });
 
+  fetch('/api/admin/login-options').then((r) => r.json()).then((o) => {
+    if (o.code) return;
+    $('#code-field').hidden = true;
+    $('#login-form').code.required = false;
+  }).catch(() => {});
   api('/api/admin/me').then(showApp).catch(() => showLogin());
 })();
