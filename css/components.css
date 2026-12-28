@@ -3974,3 +3974,18 @@ html {
 /* static text: no blinking text caret on click (form fields keep theirs) */
 body { caret-color: transparent; }
 input, textarea, [contenteditable="true"] { caret-color: auto; }
+
+/* ---------- Navbar sliding pill (desktop) ---------- */
+.nav-links.has-pill { position: relative; }
+.nav-links.has-pill li { position: relative; z-index: 1; }
+.nav-pill {
+  position: absolute; top: 0; left: 0; z-index: 0;
+  background: var(--blue); border-radius: var(--radius-pill);
+  transition: transform .45s cubic-bezier(.3,.8,.3,1), width .45s cubic-bezier(.3,.8,.3,1), opacity .2s;
+  pointer-events: none;
+}
+@media (min-width: 1025px) { .nav-links.has-pill a.active { background: transparent; transition: color .3s; } }
+@media (max-width: 1024px) {
+  .nav-pill { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-pill { transition: none; } }

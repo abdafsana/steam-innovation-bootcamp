@@ -550,27 +550,13 @@ if (topicsGrid) {
   });
 
   // coming from another page (rules.html → index.html#program): glide after load
-  // a page reload keeps the place the user was at: remember the section on screen and how far into it
+  // a page reload always starts at the top (Ana səhifə), whatever #section was in the address
   const reloaded = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload';
-  const posKey = 'scroll:' + location.pathname;
-  window.addEventListener('pagehide', () => {
-    const secs = [...document.querySelectorAll('main section[id], main section')];
-    let s = null;
-    for (const el of secs) if (el.getBoundingClientRect().top <= 1) s = el;
-    const i = s ? secs.indexOf(s) : -1;
-    const off = s ? -s.getBoundingClientRect().top : window.scrollY;
-    try { sessionStorage.setItem(posKey, JSON.stringify({ i, off })); } catch (e) { }
-  });
   if (reloaded) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    let p = null; try { p = JSON.parse(sessionStorage.getItem(posKey)); } catch (e) { }
-    const restore = () => {
-      if (!p) return;
-      const secs = [...document.querySelectorAll('main section[id], main section')];
-      const s = secs[p.i];
-      window.scrollTo(0, s ? s.getBoundingClientRect().top + window.scrollY + p.off : p.off);
-    };
-    window.addEventListener('load', () => { restore(); setTimeout(restore, 400); }); // again after late layout changes
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+    window.addEventListener('load', () => window.scrollTo(0, 0));
   }
   if (!reloaded && location.hash && document.querySelector(location.hash) && !document.querySelector(location.hash).matches(".rp-panel")) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -753,3 +739,59 @@ agendaTabs.forEach((tab) => {
     document.getElementById(tab.dataset.tab).classList.add('is-active');
   });
 });
+/* ---------- Navbar: the blue pill slides to the section being looked at ---------- */
+(function () {
+  const list = document.querySelector('.nav-links');
+  if (!list) return;
+  const links = [...list.querySelectorAll('a')];
+  const pill = document.createElement('span');
+  pill.className = 'nav-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  list.prepend(pill);
+  list.classList.add('has-pill');
+
+  function movePill() {
+    const a = list.querySelector('a.active');
+    if (!a || !a.offsetWidth) { pill.style.opacity = '0'; return; }
+    pill.style.opacity = '1';
+    const r = a.getBoundingClientRect(), p = list.getBoundingClientRect();
+    pill.style.width = r.width + 'px';
+    pill.style.height = r.height + 'px';
+    pill.style.transform = `translate(${r.left - p.left - list.clientLeft}px, ${r.top - p.top - list.clientTop}px)`;
+  }
+
+  function setActive(a) {
+    if (a && a.classList.contains('active')) return;
+    links.forEach(l => l.classList.toggle('active', l === a));
+    movePill();
+  }
+
+  // links pointing to a section on this page, in page order
+  const spy = links
+    .map(a => ({ a, el: a.getAttribute('href').startsWith('#') && a.getAttribute('href').length > 1 ? document.querySelector(a.getAttribute('href')) : null }))
+    .filter(x => x.el);
+
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      if (!spy.length) return;
+      const line = window.innerHeight * 0.35;
+      let cur = spy[0];
+      for (const x of spy) if (x.el.getBoundingClientRect().top <= line) cur = x;
+      // at the very bottom, the last section counts
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = spy[spy.length - 1];
+      setActive(cur.a);
+    });
+  }
+
+  // clicks from main menu set .active themselves: follow them
+  new MutationObserver(movePill).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', movePill);
+  window.addEventListener('load', () => { movePill(); onScroll(); });
+  if (document.fonts) document.fonts.ready.then(movePill);
+  movePill(); onScroll();
+})();
