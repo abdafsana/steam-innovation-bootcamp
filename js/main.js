@@ -771,8 +771,14 @@ agendaTabs.forEach((tab) => {
     .map(a => ({ a, el: a.getAttribute('href').startsWith('#') && a.getAttribute('href').length > 1 ? document.querySelector(a.getAttribute('href')) : null }))
     .filter(x => x.el);
 
+  // after a menu click the pill goes straight to that item and stays there while the page glides
+  let locked = false, unlockTimer = null;
+  const relock = () => { clearTimeout(unlockTimer); unlockTimer = setTimeout(() => { locked = false; onScroll(); }, 250); };
+  links.forEach(a => a.addEventListener('click', () => { locked = true; setActive(a); relock(); }));
+
   let ticking = false;
   function onScroll() {
+    if (locked) { relock(); return; }
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
