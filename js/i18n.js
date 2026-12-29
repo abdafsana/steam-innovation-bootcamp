@@ -33,8 +33,12 @@
 
     // infosessions
     "Bootcamp öncəsi": "Before the Bootcamp", "İnfosessiyalar məktəbinizdə": "Info sessions at your school",
-    "Yanvar": "January", "Fevral": "February", "Mart": "March", "Planlaşdırılıb": "Scheduled",
-    "Lider liseyi": "Lider Lyceum", "Fizika-riyaziyyat liseyi": "Physics and Mathematics Lyceum",
+    "Yanvar": "January", "Fevral": "February", "Mart": "March", "Planlaşdırılıb": "Scheduled", "Tarix dəqiqləşdirilir": "Date to be confirmed",
+    "Hədəf Liseyi": "Hadaf Lyceum", "Bakı İstanbul Liseyi": "Baku Istanbul Lyceum", "İdrak Liseyi": "Idrak Lyceum", "Evrika Liseyi": "Evrika Lyceum",
+    "Dünya Məktəbi": "Dunya School", "Bakı Beynəlxalq Təhsil Kompleksi": "Baku International Education Complex",
+    "Bakı Modern Təhsil Kompleksi": "Baku Modern Education Complex", "Müasir Təhsil Kompleksi (MTK)": "Modern Education Complex (MTK)",
+    "Mətbuat pr. 54": "Matbuat Ave. 54", "İnşaatçılar pr. 98": "Inshaatchilar Ave. 98", "Moskva pr. 72": "Moscow Ave. 72", "Heydər Əliyev pr. 203": "Heydar Aliyev Ave. 203",
+    "A. M. Şərifzadə küçəsi": "A. M. Sharifzade St.", "Asif Məhərrəmov küçəsi": "Asif Maharramov St.", "Zığ şossesi, 22-ci km": "Zigh Highway, 22nd km",
     "Onlayn · Zoom": "Online · Zoom", "Zoom ilə qoşul": "Join on Zoom",
     "Tezliklə yeni infosessiyalar əlavə olunacaq.": "New info sessions will be added soon.",
     "İnfosessiyaları yükləmək mümkün olmadı.": "Could not load the info sessions.",
@@ -190,12 +194,9 @@
     "← Əvvəlki": "← Previous", "Növbəti →": "Next →"
   };
 
-  const DISTRICTS = { "Nəsimi": "Nasimi", "Yasamal": "Yasamal", "Xətai": "Khatai", "Binəqədi": "Binagadi", "Səbail": "Sabail", "Nərimanov": "Narimanov", "Nizami": "Nizami", "Suraxanı": "Surakhani", "Sabunçu": "Sabunchu", "Xəzər": "Khazar", "Qaradağ": "Garadagh", "Pirallahı": "Pirallahi" };
-
   // patterns for text that contains numbers or names
   const RULES = [
     [/^(\d+) nömrəli məktəb$/, "School No. $1"],
-    [/^(.+) rayonu · (\d{1,2}:\d{2})$/, (m, d, t) => `${DISTRICTS[d] || d} district · ${t}`],
     [/^Mövzu #(\d+): sualı göstər$/, "Topic #$1: show the question"],
     [/^Tərəfdaşlar, səhifə (\d+)$/, "Partners, page $1"],
     [/^Parol: (.+)$/, "Password: $1"]

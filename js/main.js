@@ -71,7 +71,7 @@ const sessionCard = (s) => `
     <div>
       <span class="info-status">${safe(s.status)}</span>
       <h3 class="info-school">${safe(s.school)}</h3>
-      <p class="info-place">${safe(s.place)} · ${safe(s.time)}</p>
+      <p class="info-place">${safe(s.place)}</p>
     </div>
   </article>`;
 
