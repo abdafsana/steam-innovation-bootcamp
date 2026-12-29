@@ -1,7 +1,7 @@
 (function(){
   const MODE=document.body.dataset.mode;
   const SOLO=MODE==='solo';
-  const MIN_TEAM=3, MAX_TEAM=6;
+  const MIN_TEAM=3, MAX_TEAM=6, MIN_AGE=14, MAX_AGE=19;
   const REGISTERED_FINS=['6KLM34P','DUP0001'];
   const SCHOOLS=['Bakı · 6 nömrəli tam orta məktəb','Bakı · 20 nömrəli tam orta məktəb','Bakı · 189 nömrəli tam orta məktəb','Bakı · Respublika Fizika-Riyaziyyat Liseyi','Sumqayıt · 1 nömrəli tam orta məktəb','Gəncə · 5 nömrəli tam orta məktəb'];
   const COUNTRIES=[['AZ','Azərbaycan','Azerbaijan'],['TR','Türkiyə','Türkiye'],['GE','Gürcüstan','Georgia'],['RU','Rusiya','Russia'],['UA','Ukrayna','Ukraine'],['KZ','Qazaxıstan','Kazakhstan'],['UZ','Özbəkistan','Uzbekistan'],['OTHER','Digər','Other']];
@@ -14,12 +14,14 @@
   const ord=n=>lang()==='az'?({1:'1-ci',2:'2-ci',3:'3-cü',4:'4-cü',5:'5-ci',6:'6-cı'}[n]+' üzv'):'Member '+n;
 
     function validDate(v){const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(v);if(!m)return false;const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d&&y>=1990&&dt<=new Date()}
+  function ageOf(v){const [d,m,y]=v.split('.').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a}
   const touched=i=>Object.values(S.members[i]).some(Boolean);
   function validate(i){
     const m=S.members[i],e={};
     ['name','gender','dob','cit','fin','email','school','grade','file'].forEach(f=>{if(!String(m[f]).trim())e[f]='e.req'});
     if(!e.name&&!/^\p{L}[\p{L}'’\-.]*(\s+\p{L}[\p{L}'’\-.]*){2,}$/u.test(m.name.trim()))e.name='e.name';
     if(!e.dob&&!validDate(m.dob))e.dob='e.dob';
+    if(!e.dob){const a=ageOf(m.dob);if(a<MIN_AGE||a>MAX_AGE)e.dob='e.age'}
     if(!e.fin&&!/^[A-Z0-9]{7}$/.test(m.fin))e.fin='e.fin';
     if(!e.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.email.trim()))e.email='e.email';
     if(!SOLO){
@@ -38,7 +40,7 @@
     const fl=(f,label,ctrl,cls='col-12 col-md-6 col-lg-4')=>`<div class="${cls}"><div class="field" data-f="${f}"><label class="f-label" for="${f}-${i}"><span>${label}</span><i>*</i></label>${ctrl}<div class="f-err" role="alert">${Icons.html('alert')}<span></span></div></div></div>`;
     const inp=(f,ph,ex='')=>`<input class="f-in" id="${f}-${i}" data-f="${f}" data-m="${i}" value="${esc(m[f])}" placeholder="${esc(t(ph))}" autocomplete="off" ${ex}>`;
     const seg=(f,vals)=>`<div class="seg" role="radiogroup" data-f="${f}" data-m="${i}">${vals.map(([v,l])=>`<button type="button" role="radio" aria-checked="${m[f]==v}" class="${m[f]==v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
-    const cit=`<select class="f-in ${m.cit?'':'empty'}" id="cit-${i}" data-f="cit" data-m="${i}"><option value="">${t('f.cit.ph')}</option>${COUNTRIES.map(c=>`<option value="${c[0]}" ${m.cit===c[0]?'selected':''}>${lang()==='az'?c[1]:c[2]}</option>`).join('')}</select>`;
+    const cit=`<div class="select-wrap"><select class="f-in ${m.cit?'':'empty'}" id="cit-${i}" data-f="cit" data-m="${i}"><option value="">${t('f.cit.ph')}</option>${COUNTRIES.map(c=>`<option value="${c[0]}" ${m.cit===c[0]?'selected':''}>${lang()==='az'?c[1]:c[2]}</option>`).join('')}</select>${Icons.html('down')}</div>`;
     const school=`<div class="select-wrap"><button type="button" class="f-in select-btn" id="school-${i}" data-f="school" data-m="${i}" aria-haspopup="listbox" aria-expanded="false"><span class="v ${m.school?'':'ph'}">${esc(m.school||t('f.school.ph'))}</span>${Icons.html('down')}</button><div class="menu" role="listbox"><div class="s-search">${Icons.html('search')}<input type="text" data-search placeholder="${esc(t('search.ph'))}" aria-label="${esc(t('search.ph'))}"></div><div class="list"></div><div class="foot-note">${t('search.foot')}</div></div></div>`;
     const file=`<label class="drop" data-f="file" data-m="${i}">${Icons.html('upload')}<span>${m.file?`<b>${esc(m.file)} · ${t('f.id.done')}</b>`:`<b>${t('f.id.ph')}</b>`}<small>${t('f.id.sub')}</small></span><input type="file" accept="image/png,image/jpeg" data-f="file" data-m="${i}"></label>`;
     return `<div class="row rowf">
@@ -74,7 +76,7 @@
     el.classList.toggle('has-error',err);el.classList.toggle('missing',missing);
     $('.m-head',el).setAttribute('aria-expanded',open);
     const w=m.name.trim().split(/\s+/).filter(Boolean);
-    const title=w.length>=2?`${w[1]} ${w[0]}`:w[0]||'';
+    const title=w.slice(0,2).join(' ');
     const nm=$('.m-name',el);
     if(title)nm.innerHTML=`<b>${esc(title)}</b>`;
     else nm.innerHTML=`<b>${ord(i+1)}</b><small>${i<MIN_TEAM?t('m.empty'):t('m.opt')}</small>`;
@@ -90,7 +92,7 @@
     const e=S.show&&(touched(i)||required(i))?validate(i):{};
     $$(`#m-${i} .field`).forEach(f=>{
       const k=e[f.dataset.f];f.classList.toggle('invalid',!!k);
-      const sp=$('.f-err span',f);sp.textContent=k?t(k):'';
+      const sp=$('.f-err span',f);sp.textContent=k?t(k,{min:MIN_AGE,max:MAX_AGE}):'';
     });
   }
   function paintMenu(i){
@@ -165,13 +167,14 @@
     if(REGISTERED_FINS.includes(leader.fin)||leader.fin==='DUP0001')state='duplicate';
     if(leader.fin==='FULL001')state='full';
     if(leader.fin==='PAY0001')state='payment';
+    if(state.endsWith('success')){try{sessionStorage.removeItem('steam.read')}catch(e){}}
     try{sessionStorage.setItem('steam.result',JSON.stringify({team:S.team.trim(),n:members.length,back:SOLO?'individual.html':'team.html'}))}catch(e){}
     setTimeout(()=>{location.href='result.html#'+state},650);
   }
   document.addEventListener('DOMContentLoaded',()=>{
     renderAll();
-    const tn=$('#team-name');if(tn)tn.addEventListener('blur',()=>{if(S.team.trim())return;S.teamErr=true;paintTeam()});
   });
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   document.addEventListener('langchange',()=>{
     renderAll();paintTeam();
   });
