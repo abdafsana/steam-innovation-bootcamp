@@ -196,7 +196,6 @@
 
   // patterns for text that contains numbers or names
   const RULES = [
-    [/^(\d+) nömrəli məktəb$/, "School No. $1"],
     [/^Mövzu #(\d+): sualı göstər$/, "Topic #$1: show the question"],
     [/^Tərəfdaşlar, səhifə (\d+)$/, "Partners, page $1"],
     [/^Parol: (.+)$/, "Password: $1"]

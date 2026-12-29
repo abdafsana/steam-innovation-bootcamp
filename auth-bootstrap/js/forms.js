@@ -4,8 +4,34 @@
   const MIN_TEAM=3, MAX_TEAM=6;
   // backend address: empty = same server that serves this page
   const API=(window.STEAM_API_BASE||'').replace(/\/$/,'');
-  const SCHOOLS=['Bakı · 6 nömrəli tam orta məktəb','Bakı · 20 nömrəli tam orta məktəb','Bakı · 189 nömrəli tam orta məktəb','Bakı · Respublika Fizika-Riyaziyyat Liseyi','Sumqayıt · 1 nömrəli tam orta məktəb','Gəncə · 5 nömrəli tam orta məktəb'];
+  const SCHOOLS=[
+    'ADA School',
+    'Azerbaijan British College',
+    'Bakı Beynəlxalq Təhsil Kompleksi',
+    'Bakı İstanbul Liseyi',
+    'Bakı Modern Təhsil Kompleksi',
+    'Baku International School (QSI)',
+    'Baku Oxford School',
+    'British School in Baku',
+    'Canada Azerbaijan School',
+    'Dünya Məktəbi',
+    'European Azerbaijan School',
+    'Evrika Liseyi',
+    'Hədəf Liseyi',
+    'XXI Century International Education and Innovation Centre',
+    'İdrak Liseyi',
+    'Kaspi International School',
+    'LANDAU School',
+    'Modern Innovations Lyceum (MIL)',
+    'Müasir Təhsil Kompleksi (MTK)',
+    'Oxbridge Academy',
+    'SABIS SUN International School',
+    'Smart School',
+    'The International School of Azerbaijan (TISA)'
+  ];
   const COUNTRIES=[['AZ','Azərbaycan','Azerbaijan'],['TR','Türkiyə','Türkiye'],['GE','Gürcüstan','Georgia'],['RU','Rusiya','Russia'],['UA','Ukrayna','Ukraine'],['KZ','Qazaxıstan','Kazakhstan'],['UZ','Özbəkistan','Uzbekistan'],['OTHER','Digər','Other']];
+  // İ, I, ı and i all match each other in the school search
+  const plain=s=>s.toLowerCase().replace(/i\u0307|ı/g,'i');
   const blank=()=>({name:'',gender:'',dob:'',cit:'',fin:'',email:'',school:'',grade:'',file:''});
   const FILES={};
   const S={members:SOLO?[blank()]:Array.from({length:5},blank),team:'',open:new Set(SOLO?[0]:[0,1]),show:false,teamErr:false};
@@ -95,7 +121,7 @@
   }
   function paintMenu(i){
     const root=$('#m-'+i);if(!root)return;const list=$('.menu .list',root),q=$('[data-search]',root).value.trim().toLowerCase();
-    const items=SCHOOLS.filter(s=>s.toLowerCase().includes(q));
+    const items=SCHOOLS.filter(s=>plain(s).includes(plain(q)));
     list.innerHTML=items.length?items.map(s=>`<button type="button" class="opt-i ${S.members[i].school===s?'sel':''}" role="option" data-school="${esc(s)}">${esc(s)}</button>`).join(''):`<div class="none">${t('search.none')}</div>`;
   }
   function closeMenus(except){$$('.menu.show').forEach(m=>{if(m!==except){m.classList.remove('show');m.previousElementSibling.setAttribute('aria-expanded','false')}})}
