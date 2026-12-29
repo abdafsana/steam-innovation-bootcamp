@@ -19,6 +19,15 @@ function parseDate(v) {
   return `${m[3]}-${m[2]}-${m[1]}`;
 }
 
+// same age limit as the registration form (auth-bootstrap/js/forms.js)
+const MIN_AGE = 14, MAX_AGE = 19;
+function ageOf(iso) {
+  const [y, m, d] = iso.split('-').map(Number), n = new Date();
+  let a = n.getFullYear() - y;
+  if (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d)) a--;
+  return a;
+}
+
 export function validateRegistration(body) {
   const errors = {};
   const kind = body?.kind === 'team' ? 'team' : body?.kind === 'solo' ? 'solo' : null;
@@ -49,6 +58,7 @@ export function validateRegistration(body) {
     if (!NAME_RE.test(out.name)) e.name = out.name ? 'e.name' : 'e.req';
     if (!out.gender) e.gender = 'e.req';
     if (!out.dob) e.dob = 'e.dob';
+    else { const a = ageOf(out.dob); if (a < MIN_AGE || a > MAX_AGE) e.dob = 'e.age'; }
     if (!out.cit) e.cit = 'e.req';
     if (!FIN_RE.test(out.fin)) e.fin = 'e.fin';
     else if (seenFin.has(out.fin)) e.fin = 'e.dupfin';
