@@ -5,6 +5,9 @@
   // registration finished: a new registration starts with all info sections unread again
   if(/success$/.test(q)){try{sessionStorage.removeItem('steam.read')}catch(e){}}
   const check=Icons.html('check');
+  // demo: after a payment, link to the copy of the confirmation email
+  const dm=new URLSearchParams(location.search).get('mail');
+  const demoMail=/success$/.test(q)&&/^[0-9a-f-]{36}$/i.test(dm||'')?dm:null;
   const C={
     'duplicate':{art:'duplicate',tag:['warn','r.dup.tag'],t:'r.dup.t',d:'r.dup.d',a:[['pri','r.home','../index.html'],['sec','r.write','mailto:bootcamp@edu.az']]},
     'payment':{art:'payment',tag:['bad','r.pay.tag'],t:'r.pay.t',d:'r.pay.d',a:[['pri','r.pay.retry',null],['sec','r.pay.form','BACK']]},
@@ -19,7 +22,7 @@
     const tag=document.getElementById('tag');tag.className='tag '+c.tag[0];tag.innerHTML=(c.tag[2]?check:'')+t(c.tag[1]);
     document.getElementById('title').textContent=t(c.t);
     document.getElementById('text').textContent=t(c.d,{team:ctx.team||'—',n:ctx.n});
-    document.getElementById('actions').innerHTML=c.a.map(([k,l,h])=>`<a class="r-btn ${k}" href="${h==='BACK'?ctx.back:(h||ctx.retry||ctx.back)}">${t(l)}</a>`).join('');
+    document.getElementById('actions').innerHTML=c.a.map(([k,l,h])=>`<a class="r-btn ${k}" href="${h==='BACK'?ctx.back:(h||ctx.retry||ctx.back)}">${t(l)}</a>`).join('')+(demoMail?`<a class="r-btn sec" href="/demo/mail/${demoMail}">${t('r.demo.mail')}</a>`:'');
     document.title='STEAM Innovation Bootcamp – '+t(c.t);
   }
   document.addEventListener('DOMContentLoaded',render);

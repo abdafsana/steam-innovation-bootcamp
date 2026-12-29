@@ -81,3 +81,18 @@ CREATE TABLE IF NOT EXISTS stored_files (
   data       BYTEA NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- personal page: each student gets a secret link in the confirmation email; only its hash is stored
+ALTER TABLE students ADD COLUMN IF NOT EXISTS page_token_hash TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS students_page_token_idx ON students (page_token_hash);
+
+-- demo inbox: a copy of each confirmation email, shown on the site when real email can't be sent
+CREATE TABLE IF NOT EXISTS demo_mails (
+  id              SERIAL PRIMARY KEY,
+  registration_id UUID NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+  to_email        TEXT NOT NULL,
+  subject         TEXT NOT NULL,
+  html            TEXT NOT NULL,
+  sent            BOOLEAN NOT NULL DEFAULT false,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);

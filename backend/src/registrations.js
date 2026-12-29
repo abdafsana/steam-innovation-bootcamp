@@ -4,10 +4,11 @@ import multer from 'multer';
 import { config } from './config.js';
 import { query, tx } from './db.js';
 import { validateRegistration, imageType } from './validate.js';
-import { sendMail } from './mailer.js';
+import { sendMail, inlineHtml } from './mailer.js';
 import { ticketPng } from './ticket.js';
 import { saveFile, removeFile } from './storage.js';
 import { confirmationEmail } from './email-templates.js';
+import { hashToken, demoInboxOn } from './student-page.js';
 
 
 const upload = multer({
@@ -134,7 +135,7 @@ button{width:100%;padding:14px;border:0;border-radius:14px;font-size:16px;font-w
 router.get('/pay/:id', async (req, res) => {
   const p = await loadPayment(req.params.id);
   if (!p || config.paymentProvider !== 'mock') return res.status(404).send(page('<h1>Tapılmadı</h1>'));
-  if (p.status !== 'pending' || p.reg_status !== 'pending') return res.redirect(resultUrl(p.reg_status === 'paid' ? p.kind : 'fail'));
+  if (p.status !== 'pending' || p.reg_status !== 'pending') return res.redirect(resultUrl(p.reg_status === 'paid' ? p.kind : 'fail', p.status === 'success' ? p.id : null));
   res.send(page(`<span class="tag">TEST REJİMİ · real pul çəkilmir</span>
     <h1>${p.kind === 'team' ? 'Komanda qeydiyyatı' : 'Fərdi qeydiyyat'}</h1>
     <div class="amt">${p.amount_azn} AZN</div>
@@ -143,19 +144,21 @@ router.get('/pay/:id', async (req, res) => {
     <p>Bu səhifə bankın ödəniş səhifəsini əvəz edir.</p>`));
 });
 
-function resultUrl(kind) {
-  if (kind === 'team') return '/auth-bootstrap/result.html#team-success';
-  if (kind === 'solo') return '/auth-bootstrap/result.html#solo-success';
+// after a successful payment the result page also links to the demo inbox of that payment
+function resultUrl(kind, paymentId) {
+  const q = paymentId && demoInboxOn() ? `?mail=${paymentId}` : '';
+  if (kind === 'team') return `/auth-bootstrap/result.html${q}#team-success`;
+  if (kind === 'solo') return `/auth-bootstrap/result.html${q}#solo-success`;
   return '/auth-bootstrap/result.html#payment';
 }
 
 router.post('/pay/:id', express.urlencoded({ extended: false, limit: '1kb' }), async (req, res) => {
   const p = await loadPayment(req.params.id);
   if (!p || config.paymentProvider !== 'mock') return res.status(404).send(page('<h1>Tapılmadı</h1>'));
-  if (p.status !== 'pending' || p.reg_status !== 'pending') return res.redirect(resultUrl(p.reg_status === 'paid' ? p.kind : 'fail'));
+  if (p.status !== 'pending' || p.reg_status !== 'pending') return res.redirect(resultUrl(p.reg_status === 'paid' ? p.kind : 'fail', p.status === 'success' ? p.id : null));
   const ok = req.body.result === 'success';
   await confirmPayment(p.id, ok);
-  res.redirect(resultUrl(ok ? p.kind : 'fail'));
+  res.redirect(resultUrl(ok ? p.kind : 'fail', ok ? p.id : null));
 });
 
 // "Try again" on the failed-payment screen: a fresh payment for the same registration
@@ -201,13 +204,17 @@ async function sendConfirmation(registration) {
     'SELECT id, full_name, email, ticket_no FROM students WHERE registration_id = $1 ORDER BY position', [registration.id]);
   for (const person of members) {
     try {
-      const mail = confirmationEmail({ person, registration, members });
+      // secret link to the student's own page; only its hash is kept, so the link exists only in the email
+      const token = crypto.randomBytes(24).toString('base64url');
+      await query('UPDATE students SET page_token_hash = $2 WHERE id = $1', [person.id, hashToken(token)]);
+      const pageUrl = `${config.publicUrl}/my/${token}`;
+      const mail = confirmationEmail({ person, registration, members, pageUrl });
       const png = ticketPng({ no: person.ticket_no, name: person.full_name, team: registration.team_name });
-      await sendMail({
-        to: person.email,
-        ...mail,
-        attachments: [{ filename: `bilet-${String(person.ticket_no).padStart(3, '0')}.png`, content: png, cid: 'ticket' }],
-      });
+      const attachments = [{ filename: `bilet-${String(person.ticket_no).padStart(3, '0')}.png`, content: png, cid: 'ticket' }];
+      const sent = await sendMail({ to: person.email, ...mail, attachments });
+      // demo inbox copy, shown to the person who paid (see /demo/mail)
+      await query('INSERT INTO demo_mails (registration_id, to_email, subject, html, sent) VALUES ($1, $2, $3, $4, $5)',
+        [registration.id, person.email, mail.subject, inlineHtml(mail.html, attachments), sent]);
     } catch (e) {
       // the registration is already paid and saved; a ticket/email problem is only logged
       console.error(`[mail] could not prepare the email for ${person.email}: ${e.message}`);

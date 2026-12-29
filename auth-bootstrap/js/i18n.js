@@ -32,7 +32,7 @@ const D={az:{
  'r.pay.tag':'Ödəniş','r.pay.t':'Ödəniş alınmadı','r.pay.d':'Bank ödənişi təsdiqləmədi. Kartın balansını və məlumatlarını yoxlayıb yenidən cəhd edin. Ödəniş tamamlanana qədər yeriniz təsdiqlənmir.','r.pay.retry':'Yenidən cəhd edin','r.pay.form':'Formaya qayıdın',
  'r.full.tag':'Qeydiyyat bağlıdır','r.full.t':'Bütün yerlər dolub','r.full.d':'100 iştirakçı yerinin hamısı tutulub. Boş yer açılıb-açılmadığını bizdən soruşa bilərsiniz.',
  'r.tok.tag':'Qeydiyyat tamamlandı','r.team.t':'Təbriklər! Komandanız qeydiyyatdan keçdi','r.team.d':'{team} komandasının {n} üzvünə şəxsi profil linki e-poçtla göndərildi. Ödəniş təsdiqlənib, yeriniz rezerv olunub.','r.team.go':'Komanda səhifəsinə keçin',
- 'r.solo.t':'Təbriklər! Qeydiyyatınız tamamlandı','r.solo.d':'Ödəniş təsdiqlənib. Təşkilatçılar sizi komandaya yerləşdirəcək və komandanız haqqında e-poçtla məlumat göndərəcək.','r.solo.rules':'Qaydaları oxuyun'
+ 'r.solo.t':'Təbriklər! Qeydiyyatınız tamamlandı','r.solo.d':'Ödəniş təsdiqlənib. Təşkilatçılar sizi komandaya yerləşdirəcək və komandanız haqqında e-poçtla məlumat göndərəcək.','r.solo.rules':'Qaydaları oxuyun','r.demo.mail':'Göndərilən məktuba bax (demo)',
 },en:{
  'w.title':'Welcome to the Bootcamp','w.sub':'Read all 3 sections before you register.',
  's1.t':'Your team and profile','s1.d':'How team and individual registration works and what you will see on your page.',
@@ -66,7 +66,7 @@ const D={az:{
  'r.pay.tag':'Payment','r.pay.t':'Payment failed','r.pay.d':'The bank did not confirm the payment. Check your card balance and details and try again. Your place is not confirmed until the payment is completed.','r.pay.retry':'Try again','r.pay.form':'Back to the form',
  'r.full.tag':'Registration closed','r.full.t':'All places are taken','r.full.d':'All 100 participant places are taken. You can ask us whether a place has opened up.',
  'r.tok.tag':'Registration complete','r.team.t':'Congratulations! Your team is registered','r.team.d':'Personal profile links were e-mailed to the {n} members of team {team}. Payment is confirmed and your place is reserved.','r.team.go':'Go to the team page',
- 'r.solo.t':'Congratulations! Registration complete','r.solo.d':'Payment is confirmed. The organizers will place you in a team and e-mail you about your team.','r.solo.rules':'Read the rules'
+ 'r.solo.t':'Congratulations! Registration complete','r.solo.d':'Payment is confirmed. The organizers will place you in a team and e-mail you about your team.','r.solo.rules':'Read the rules','r.demo.mail':'See the email we sent (demo)',
 }};
 const KEY='lang'; // same key as the main site (js/i18n.js)
 function get(){try{return localStorage.getItem(KEY)==='en'?'en':'az'}catch(e){return 'az'}}

@@ -28,8 +28,18 @@ services:
         value: db
       - key: PAYMENT_PROVIDER
         value: mock
+      # email: sent from your Gmail through backend/scripts/gmail-relay.gs (Render free blocks SMTP)
       - key: MAIL_MODE
-        value: outbox
+        value: gmail-relay
+      - key: GMAIL_RELAY_URL
+        sync: false
+      - key: GMAIL_RELAY_SECRET
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # real emails go out, so the demo copy of them is not shown on the site
+      - key: DEMO_INBOX
+        value: "off"
       - key: PRICE_SOLO_AZN
         value: "200"
       - key: PRICE_TEAM_AZN

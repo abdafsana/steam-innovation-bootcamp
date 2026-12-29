@@ -4,7 +4,7 @@ import { config } from './config.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = (n) => String(n).padStart(3, '0');
 
-export function confirmationEmail({ person, registration, members }) {
+export function confirmationEmail({ person, registration, members, pageUrl }) {
   const team = registration.kind === 'team' ? registration.team_name : null;
   const site = config.publicUrl;
   const subject = `Qeydiyyat təsdiqləndi · STEAM Innovation Bootcamp ${config.eventYear} · Bilet №${pad(person.ticket_no)}`;
@@ -55,6 +55,7 @@ export function confirmationEmail({ person, registration, members }) {
   <tr><td style="padding:24px 32px">
     <p style="margin:0 0 10px;font:700 13px Arial,sans-serif;letter-spacing:2px;color:#5a6480">NÖVBƏTİ ADDIMLAR</p>
     <p style="margin:0 0 16px;font:15px/1.65 Arial,sans-serif;color:#1c2540">Proqram, məkan və təlimçilər haqqında ətraflı məlumat tezliklə e-poçtla göndəriləcək. O vaxta qədər yarış qaydaları ilə tanış olun.</p>
+    ${pageUrl ? `<a href="${esc(pageUrl)}" style="display:inline-block;padding:13px 22px;margin:0 8px 8px 0;border-radius:12px;background:#0a2459;color:#ffffff;font:700 15px Arial,sans-serif;text-decoration:none">Şəxsi səhifəm</a>` : ''}
     <a href="${esc(site)}/rules.html" style="display:inline-block;padding:13px 22px;border-radius:12px;background:#ffc83d;color:#0a2459;font:700 15px Arial,sans-serif;text-decoration:none">Qaydaları oxuyun</a>
   </td></tr>
 
@@ -79,6 +80,7 @@ export function confirmationEmail({ person, registration, members }) {
     `${registration.amount_azn} AZN ödənişiniz qəbul olundu və yeriniz rezerv edildi.`,
     '',
     `Giriş biletiniz: №${pad(person.ticket_no)} (bu məktuba əlavə olunub). Girişdə göstərin.`,
+    ...(pageUrl ? ['', `Şəxsi səhifəniz (linki heç kimlə paylaşmayın): ${pageUrl}`] : []),
     ...(team ? ['', 'Komanda üzvləri:', ...members.map((m) => `  №${pad(m.ticket_no)}  ${m.full_name}`)] : []),
     '',
     `Qaydalar: ${site}/rules.html`,
