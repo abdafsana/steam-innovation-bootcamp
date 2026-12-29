@@ -1,0 +1,30 @@
+{
+  "name": "steam-bootcamp-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "create-admin": "node scripts/create-admin.js",
+    "set-admin-key": "node scripts/set-admin-key.js",
+    "rename-admin": "node scripts/rename-admin.js",
+    "delete-admin": "node scripts/delete-admin.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/montserrat": "^0.4.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.4.0",
+    "pg": "^8.23.1"
+  }
+}

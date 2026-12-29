@@ -20,13 +20,13 @@ const D={az:{
  'f.name':'Soyad, ad, ata adı','f.name.ph':'məs. Məmmədova Aysel Rauf qızı','f.gender':'Cins','f.F':'Qadın','f.M':'Kişi','f.dob':'Doğum tarixi','f.dob.ph':'GG.AA.İİİİ',
  'f.cit':'Vətəndaşlıq','f.cit.ph':'Ölkəni seçin','f.fin':'FİN kod','f.fin.ph':'məs. 5ABC12D','f.email':'E-poçt','f.email.ph':'example@gmail.com',
  'f.school':'Məktəb','f.school2':'Məktəbin adı','f.school.ph':'Məktəbi seçin','f.grade':'Sinif','f.id':'Şəxsiyyət vəsiqəsi (ön üz)','f.id.ph':'Şəkli yükləyin və ya bura sürükləyin','f.id.sub':'JPG və ya PNG · maks. 5 MB','f.id.done':'yükləndi',
- 'search.ph':'Məktəb adı və ya nömrəsi','search.none':'Heç nə tapılmadı','search.foot':'Məktəbinizi tapmadınız? bootcamp@edu.az',
+ 'search.ph':'Məktəbin adı','search.none':'Heç nə tapılmadı','search.foot':'Məktəbinizi tapmadınız? bootcamp@edu.az',
  'm.nth':'{n}-cü üzv','m.nth5':'{n}-ci üzv','m.nth6':'{n}-cı üzv','m.empty':'Hələ doldurulmayıb','m.opt':'Boş saxlaya bilərsiniz','m.req':'MƏCBURİ','m.optb':'İSTƏYƏ BAĞLI','m.miss':'DOLDURULMAYIB','m.lead':'KOMANDA LİDERİ',
  'm.add':'{n}-cı üzvü əlavə et','m.add.o':'· istəyə bağlı',
  'btn.finish':'Qeydiyyatı tamamla','btn.sending':'Göndərilir…','feedback':'Rəy bildir',
  'e.req':'Bu xana mütləqdir','e.name':'Soyad, ad və ata adını tam yazın','e.dob':'Tarix düzgün deyil (GG.AA.İİİİ)','e.fin':'FİN kod 7 simvoldan ibarət olmalıdır','e.email':'E-poçt ünvanı düzgün deyil',
  'e.age':'Yaş {min} ilə {max} arasında olmalıdır','e.dupfin':'Bu FİN kod artıq qeydiyyatdan keçib','e.dupmail':'Bu e-poçt təkrarlanıb','e.type':'Yalnız JPG və ya PNG yükləyin','e.size':'Fayl 5 MB-dan böyük ola bilməz',
- 'e.toast':'Bütün xanalar doldurulmalıdır.','e.min3':'Ən azı 3 üzvün məlumatı doldurulmalıdır.',
+ 'e.toast':'Bütün xanalar doldurulmalıdır.','e.net':'Serverə qoşulmaq alınmadı. Bir az sonra yenidən cəhd edin.','e.rate':'Çox sayda cəhd edildi. 10 dəqiqə sonra yenidən yoxlayın.','e.min3':'Ən azı 3 üzvün məlumatı doldurulmalıdır.',
  'fb.t':'Rəy bildir','fb.ph':'Fikrinizi yazın…','fb.send':'Göndər','fb.close':'Bağla','fb.thx':'Təşəkkür edirik!',
  'r.dup.tag':'Təkrar qeydiyyat','r.dup.t':'Siz artıq qeydiyyatdan keçmisiniz','r.dup.d':'Bir şagird yalnız bir dəfə qeydiyyatdan keçə bilər. Təsdiq məktubunu e-poçtunuzda yoxlayın.','r.home':'Ana səhifə','r.write':'Bizə yazın',
  'r.pay.tag':'Ödəniş','r.pay.t':'Ödəniş alınmadı','r.pay.d':'Bank ödənişi təsdiqləmədi. Kartın balansını və məlumatlarını yoxlayıb yenidən cəhd edin. Ödəniş tamamlanana qədər yeriniz təsdiqlənmir.','r.pay.retry':'Yenidən cəhd edin','r.pay.form':'Formaya qayıdın',
@@ -54,13 +54,13 @@ const D={az:{
  'f.name':'Surname, first name, patronymic','f.name.ph':'e.g. Mammadova Aysel Rauf','f.gender':'Gender','f.F':'Female','f.M':'Male','f.dob':'Date of birth','f.dob.ph':'DD.MM.YYYY',
  'f.cit':'Citizenship','f.cit.ph':'Select country','f.fin':'FIN code','f.fin.ph':'e.g. 5ABC12D','f.email':'E-mail','f.email.ph':'example@gmail.com',
  'f.school':'School','f.school2':'School name','f.school.ph':'Select school','f.grade':'Grade','f.id':'ID card (front)','f.id.ph':'Upload a photo or drag it here','f.id.sub':'JPG or PNG · max. 5 MB','f.id.done':'uploaded',
- 'search.ph':'School name or number','search.none':'Nothing found','search.foot':'Can’t find your school? bootcamp@edu.az',
+ 'search.ph':'School name','search.none':'Nothing found','search.foot':'Can’t find your school? bootcamp@edu.az',
  'm.nth':'Member {n}','m.nth5':'Member {n}','m.nth6':'Member {n}','m.empty':'Not filled in yet','m.opt':'You can leave it empty','m.req':'REQUIRED','m.optb':'OPTIONAL','m.miss':'NOT FILLED IN','m.lead':'TEAM LEADER',
  'm.add':'Add member {n}','m.add.o':'· optional',
  'btn.finish':'Complete registration','btn.sending':'Sending…','feedback':'Send feedback',
  'e.req':'This field is required','e.name':'Enter surname, first name and patronymic','e.dob':'Invalid date (DD.MM.YYYY)','e.fin':'FIN code must be 7 characters','e.email':'Invalid e-mail address',
  'e.age':'Age must be between {min} and {max}','e.dupfin':'This FIN code is already registered','e.dupmail':'This e-mail is duplicated','e.type':'Upload a JPG or PNG only','e.size':'File must not exceed 5 MB',
- 'e.toast':'All fields must be filled in.','e.min3':'At least 3 members must be filled in.',
+ 'e.toast':'All fields must be filled in.','e.net':'Could not reach the server. Please try again shortly.','e.rate':'Too many attempts. Please try again in 10 minutes.','e.min3':'At least 3 members must be filled in.',
  'fb.t':'Send feedback','fb.ph':'Write your thoughts…','fb.send':'Send','fb.close':'Close','fb.thx':'Thank you!',
  'r.dup.tag':'Duplicate registration','r.dup.t':'You have already registered','r.dup.d':'A student can register only once. Check your e-mail for the confirmation letter.','r.home':'Home','r.write':'Write to us',
  'r.pay.tag':'Payment','r.pay.t':'Payment failed','r.pay.d':'The bank did not confirm the payment. Check your card balance and details and try again. Your place is not confirmed until the payment is completed.','r.pay.retry':'Try again','r.pay.form':'Back to the form',
@@ -68,8 +68,8 @@ const D={az:{
  'r.tok.tag':'Registration complete','r.team.t':'Congratulations! Your team is registered','r.team.d':'Personal profile links were e-mailed to the {n} members of team {team}. Payment is confirmed and your place is reserved.','r.team.go':'Go to the team page',
  'r.solo.t':'Congratulations! Registration complete','r.solo.d':'Payment is confirmed. The organizers will place you in a team and e-mail you about your team.','r.solo.rules':'Read the rules'
 }};
-const KEY='steam.lang';
-function get(){try{return localStorage.getItem(KEY)||'az'}catch(e){return 'az'}}
+const KEY='lang'; // same key as the main site (js/i18n.js)
+function get(){try{return localStorage.getItem(KEY)==='en'?'en':'az'}catch(e){return 'az'}}
 let lang=get();
 function t(k,vars){let v=(D[lang]&&D[lang][k]);if(v===undefined)v=D.az[k];if(v===undefined)return k;if(typeof v==='string'&&vars)for(const x in vars)v=v.replace('{'+x+'}',vars[x]);return v}
 function apply(root){

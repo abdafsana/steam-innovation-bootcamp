@@ -2,9 +2,36 @@
   const MODE=document.body.dataset.mode;
   const SOLO=MODE==='solo';
   const MIN_TEAM=3, MAX_TEAM=6, MIN_AGE=14, MAX_AGE=19;
-  const REGISTERED_FINS=['6KLM34P','DUP0001'];
-  const SCHOOLS=['Bakı · 6 nömrəli tam orta məktəb','Bakı · 20 nömrəli tam orta məktəb','Bakı · 189 nömrəli tam orta məktəb','Bakı · Respublika Fizika-Riyaziyyat Liseyi','Sumqayıt · 1 nömrəli tam orta məktəb','Gəncə · 5 nömrəli tam orta məktəb'];
+  // backend address: empty = same server that serves this page
+  const API=(window.STEAM_API_BASE||'').replace(/\/$/,'');
+  const SCHOOLS=[
+    'ADA School',
+    'Azerbaijan British College',
+    'Bakı Beynəlxalq Təhsil Kompleksi',
+    'Bakı İstanbul Liseyi',
+    'Bakı Modern Təhsil Kompleksi',
+    'Baku International School (QSI)',
+    'Baku Oxford School',
+    'British School in Baku',
+    'Canada Azerbaijan School',
+    'Dünya Məktəbi',
+    'European Azerbaijan School',
+    'Evrika Liseyi',
+    'Hədəf Liseyi',
+    'XXI Century International Education and Innovation Centre',
+    'İdrak Liseyi',
+    'Kaspi International School',
+    'LANDAU School',
+    'Modern Innovations Lyceum (MIL)',
+    'Müasir Təhsil Kompleksi (MTK)',
+    'Oxbridge Academy',
+    'SABIS SUN International School',
+    'Smart School',
+    'The International School of Azerbaijan (TISA)'
+  ];
   const COUNTRIES=[['AZ','Azərbaycan','Azerbaijan'],['TR','Türkiyə','Türkiye'],['GE','Gürcüstan','Georgia'],['RU','Rusiya','Russia'],['UA','Ukrayna','Ukraine'],['KZ','Qazaxıstan','Kazakhstan'],['UZ','Özbəkistan','Uzbekistan'],['OTHER','Digər','Other']];
+  // İ, I, ı and i all match each other in the school search
+  const plain=s=>s.toLowerCase().replace(/i\u0307|ı/g,'i');
   const blank=()=>({name:'',gender:'',dob:'',cit:'',fin:'',email:'',school:'',grade:'',file:''});
   const FILES={};
   const S={members:SOLO?[blank()]:Array.from({length:5},blank),team:'',open:new Set(SOLO?[0]:[0,1]),show:false,teamErr:false};
@@ -28,7 +55,6 @@
       for(let j=0;j<i;j++){const o=S.members[j];
         if(!e.fin&&m.fin&&o.fin===m.fin)e.fin='e.dupfin';
         if(!e.email&&m.email&&o.email.trim().toLowerCase()===m.email.trim().toLowerCase())e.email='e.dupmail';}
-      if(!e.fin&&i>0&&REGISTERED_FINS.includes(m.fin))e.fin='e.dupfin';
     }
     return e;
   }
@@ -76,7 +102,7 @@
     el.classList.toggle('has-error',err);el.classList.toggle('missing',missing);
     $('.m-head',el).setAttribute('aria-expanded',open);
     const w=m.name.trim().split(/\s+/).filter(Boolean);
-    const title=w.slice(0,2).join(' ');
+    const title=w.join(" "); // shown as typed: Soyad Ad Ata adı
     const nm=$('.m-name',el);
     if(title)nm.innerHTML=`<b>${esc(title)}</b>`;
     else nm.innerHTML=`<b>${ord(i+1)}</b><small>${i<MIN_TEAM?t('m.empty'):t('m.opt')}</small>`;
@@ -97,7 +123,7 @@
   }
   function paintMenu(i){
     const root=$('#m-'+i);if(!root)return;const list=$('.menu .list',root),q=$('[data-search]',root).value.trim().toLowerCase();
-    const items=SCHOOLS.filter(s=>s.toLowerCase().includes(q));
+    const items=SCHOOLS.filter(s=>plain(s).includes(plain(q)));
     list.innerHTML=items.length?items.map(s=>`<button type="button" class="opt-i ${S.members[i].school===s?'sel':''}" role="option" data-school="${esc(s)}">${esc(s)}</button>`).join(''):`<div class="none">${t('search.none')}</div>`;
   }
   function closeMenus(except){$$('.menu.show').forEach(m=>{if(m!==except){m.classList.remove('show');m.previousElementSibling.setAttribute('aria-expanded','false')}})}
@@ -161,19 +187,31 @@
       return;
     }
     const btn=$('#submit');btn.disabled=true;btn.firstElementChild.textContent=t('btn.sending');
-    const leader=S.members[0];
     const members=idx.filter(i=>touched(i));
-    let state=SOLO?'solo-success':'team-success';
-    if(REGISTERED_FINS.includes(leader.fin)||leader.fin==='DUP0001')state='duplicate';
-    if(leader.fin==='FULL001')state='full';
-    if(leader.fin==='PAY0001')state='payment';
-    if(state.endsWith('success')){try{sessionStorage.removeItem('steam.read')}catch(e){}}
-    try{sessionStorage.setItem('steam.result',JSON.stringify({team:S.team.trim(),n:members.length,back:SOLO?'individual.html':'team.html'}))}catch(e){}
-    setTimeout(()=>{location.href='result.html#'+state},650);
+    const data={kind:SOLO?'solo':'team',team:S.team.trim(),members:members.map(i=>{const m=S.members[i];return{name:m.name,gender:m.gender,dob:m.dob,cit:m.cit,fin:m.fin,email:m.email,school:m.school,grade:m.grade}})};
+    const fd=new FormData();fd.append('data',JSON.stringify(data));
+    members.forEach((i,k)=>fd.append('file_'+k,FILES[i]));
+    const fail=msg=>{btn.disabled=false;btn.firstElementChild.textContent=t('btn.finish');toast(msg)};
+    fetch(API+'/api/register',{method:'POST',body:fd}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{
+      const ctx={team:S.team.trim(),n:members.length,back:SOLO?'individual.html':'team.html',retry:d.retryUrl?API+d.retryUrl:null};
+      try{sessionStorage.setItem('steam.result',JSON.stringify(ctx))}catch(e){}
+      if(d.status==='payment_required'){location.href=API+d.payUrl;return}
+      if(d.status==='duplicate'||d.status==='full'){location.href='result.html#'+d.status;return}
+      if(d.status==='invalid'&&d.errors){
+        // the server found a problem the form missed: show it on the right field
+        Object.entries(d.errors).forEach(([k,e])=>{const i=members[+k];if(i===undefined||typeof e!=='object')return;S.open.add(i);paintMember(i);
+          Object.entries(e).forEach(([f,code])=>{const fe=$('#m-'+i+' .field[data-f="'+f+'"]');if(fe){fe.classList.add('invalid');$('.f-err span',fe).textContent=t(code)}})});
+        if(d.errors.team){S.teamErr=true;paintTeam()}
+        return fail(t('e.toast'));
+      }
+      if(d.status==='rate_limited')return fail(t('e.rate'));
+      fail(t('e.net'));
+    }).catch(()=>fail(t('e.net')));
   }
   document.addEventListener('DOMContentLoaded',()=>{
     renderAll();
   });
+  // back/forward cache would bring back a form that already shows errors: load it fresh instead
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   document.addEventListener('langchange',()=>{
     renderAll();paintTeam();

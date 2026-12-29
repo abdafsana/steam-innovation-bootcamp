@@ -28,13 +28,13 @@
     $('sheet-note').textContent=t('closenote',{n:t('s'+n+'.t')});
     $('welcome').hidden=true;$('sheet').hidden=false;$('sheet').scrollTop=0;$('sheet-done').focus();
   }
-  function closeSheet(markRead){if(markRead&&open>-1){read[open]=true;save()}open=-1;$('sheet').hidden=true;$('welcome').hidden=false;renderSections()}
+  function closeSheet(done){if(done===true&&open>-1){read[open]=true;save()}open=-1;$('sheet').hidden=true;$('welcome').hidden=false;renderSections()}
   document.addEventListener('DOMContentLoaded',()=>{
     renderSections();
     $('sections').addEventListener('click',e=>{const b=e.target.closest('.sec');if(b)showSheet(+b.dataset.i)});
     $('agree').addEventListener('change',renderSections);
     ['sheet-back','sheet-x'].forEach(id=>$(id).addEventListener('click',()=>closeSheet(false)));
-    $('sheet-done').addEventListener('click',()=>closeSheet(true));
+    $('sheet-done').addEventListener('click',()=>closeSheet(true)); // only this button marks the section as read
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open>-1)closeSheet(false)});
     $('continue').addEventListener('click',()=>{if(!$('continue').disabled)location.href='choose.html'});
   });
