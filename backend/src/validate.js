@@ -28,6 +28,34 @@ function ageOf(iso) {
   return a;
 }
 
+// one person's details, the same rules as in the registration form
+export function validateMember(m) {
+  const e = {};
+  const out = {
+    name: str(m?.name, 120),
+    gender: m?.gender === 'F' || m?.gender === 'M' ? m.gender : '',
+    dob: parseDate(str(m?.dob, 10)),
+    cit: COUNTRIES.has(m?.cit) ? m.cit : '',
+    fin: str(m?.fin, 7).toUpperCase(),
+    email: str(m?.email, 160).toLowerCase(),
+    school: str(m?.school, 160),
+    grade: [9, 10, 11, 12].includes(Number(m?.grade)) ? Number(m.grade) : 0,
+  };
+  if (!NAME_RE.test(out.name)) e.name = out.name ? 'e.name' : 'e.req';
+  if (!out.gender) e.gender = 'e.req';
+  if (!out.dob) e.dob = 'e.dob';
+  else { const a = ageOf(out.dob); if (a < MIN_AGE || a > MAX_AGE) e.dob = 'e.age'; }
+  if (!out.cit) e.cit = 'e.req';
+  if (!FIN_RE.test(out.fin)) e.fin = 'e.fin';
+  if (!EMAIL_RE.test(out.email)) e.email = 'e.email';
+  if (!out.school) e.school = 'e.req';
+  if (!out.grade) e.grade = 'e.req';
+  return { out, e };
+}
+
+export const validEmail = (v) => EMAIL_RE.test(v);
+export { COUNTRIES };
+
 export function validateRegistration(body) {
   const errors = {};
   const kind = body?.kind === 'team' ? 'team' : body?.kind === 'solo' ? 'solo' : null;

@@ -13,3 +13,9 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;ove
 th,td{padding:9px 10px;border-bottom:1px solid #eef1f7;text-align:left;vertical-align:top}th{background:#f8f9fd;font-size:12px;text-transform:uppercase;color:#5a6480}
 .badge{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.paid{background:#e6f6ea;color:#1f7a3d}.pending{background:#fff6dc;color:#8a6100}.cancelled{background:#fdecea;color:#b3261e}
 .members{margin:0;padding-left:18px}.small{color:#5a6480;font-size:12px}.link{background:none;padding:0;color:#1565d8;font-weight:600}
+
+/* door check */
+.check{margin-top:16px;padding:16px 18px;border-radius:14px;font-size:15px;line-height:1.6}
+.check b{font-size:18px;display:block}
+.check.ok{background:#e6f6ea;color:#1f7a3a}
+.check.bad{background:#fdf0ed;color:#c23a22}

@@ -41,7 +41,7 @@ function barcode(no, x, y, w, h) {
   return bars;
 }
 
-export function ticketSvg({ no, name, team }) {
+export function ticketSvg({ no, name, team, code }) {
   const number = String(no).padStart(3, '0');
   const nameSize = name.length > 26 ? 30 : name.length > 20 ? 36 : 42;
   const nameLines = wrap(name, name.length > 26 ? 30 : 26, 2);
@@ -77,6 +77,7 @@ export function ticketSvg({ no, name, team }) {
   <text font-family="Inter" font-weight="700" font-size="38" fill="${NAVY}">
     ${teamLines.map((l, i) => `<tspan x="870" y="${425 + i * 44}">${esc(l)}</tspan>`).join('')}
   </text>
+  ${code ? `<text x="870" y="548" font-family="Inter" font-weight="700" font-size="22" letter-spacing="3" fill="${NAVY}">KOD ${esc(code)}</text>` : ''}
   ${barcode(no, 870, 575, 250, 70)}
 </svg>`;
 }

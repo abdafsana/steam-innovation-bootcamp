@@ -96,3 +96,28 @@ CREATE TABLE IF NOT EXISTS demo_mails (
   sent            BOOLEAN NOT NULL DEFAULT false,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- student sign-in: a password made at payment and sent in the confirmation email (only its hash is kept)
+ALTER TABLE students ADD COLUMN IF NOT EXISTS password_hash TEXT;
+CREATE INDEX IF NOT EXISTS students_email_idx ON students (lower(email));
+CREATE TABLE IF NOT EXISTS student_sessions (
+  token_hash  TEXT PRIMARY KEY,
+  student_id  INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  expires_at  TIMESTAMPTZ NOT NULL
+);
+
+-- every ticket carries a unique code that staff check at the door (admin > Bilet yoxla)
+ALTER TABLE students ADD COLUMN IF NOT EXISTS ticket_code TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS students_ticket_code_idx ON students (ticket_code);
+-- tickets that no longer let anyone in: a team member who was replaced by the team leader
+CREATE TABLE IF NOT EXISTS cancelled_tickets (
+  id              SERIAL PRIMARY KEY,
+  registration_id UUID NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+  ticket_no       INTEGER,
+  ticket_code     TEXT,
+  full_name       TEXT NOT NULL,
+  email           TEXT NOT NULL,
+  reason          TEXT NOT NULL,
+  cancelled_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cancelled_tickets_code_idx ON cancelled_tickets (ticket_code);

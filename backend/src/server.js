@@ -6,6 +6,7 @@ import { rateLimit } from 'express-rate-limit';
 import { config } from './config.js';
 import { initDb, shutdownDb } from './db.js';
 import { studentPages } from './student-page.js';
+import { backfillTicketCodes } from './ticket-mail.js';
 import { router as registrations, backfillTicketNumbers } from './registrations.js';
 import { router as contact } from './contact.js';
 import { router as admin } from './admin.js';
@@ -15,6 +16,7 @@ const siteRoot = path.join(here, '..', '..'); // the frontend lives one folder a
 
 await initDb();
 await backfillTicketNumbers();
+await backfillTicketCodes();
 
 const app = express();
 app.disable('x-powered-by');

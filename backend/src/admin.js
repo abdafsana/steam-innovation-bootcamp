@@ -148,6 +148,30 @@ adminApi.post('/logout', async (req, res) => {
   res.json({ ok: true });
 });
 
+// door check: is this ticket code still valid? (any admin role; every check is logged)
+adminApi.get('/ticket/:code', async (req, res) => {
+  const code = String(req.params.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 8) return res.json({ result: 'unknown' });
+  const pretty = `${code.slice(0, 4)}-${code.slice(4)}`;
+  const { rows } = await query(
+    `SELECT s.full_name, s.ticket_no, r.kind, r.team_name, r.status FROM students s JOIN registrations r ON r.id = s.registration_id
+     WHERE s.ticket_code = $1`, [pretty]);
+  let out;
+  if (rows.length) {
+    const s = rows[0];
+    out = s.status === 'paid'
+      ? { result: 'valid', name: s.full_name, ticket_no: s.ticket_no, team: s.kind === 'team' ? s.team_name : null }
+      : { result: 'cancelled', name: s.full_name, ticket_no: s.ticket_no, reason: 'Qeydiyyat ləğv edilib' };
+  } else {
+    const { rows: c } = await query('SELECT full_name, ticket_no, cancelled_at FROM cancelled_tickets WHERE ticket_code = $1 ORDER BY id DESC LIMIT 1', [pretty]);
+    out = c.length
+      ? { result: 'cancelled', name: c[0].full_name, ticket_no: c[0].ticket_no, reason: 'Komanda lideri bu üzvü başqası ilə əvəz edib', when: c[0].cancelled_at }
+      : { result: 'unknown' };
+  }
+  await audit(req, req.admin.id, 'ticket_check', `${pretty}: ${out.result}`);
+  res.json(out);
+});
+
 // viewers see registrations without FIN numbers or ID documents
 const maskFin = (fin) => fin.slice(0, 2) + '•••••';
 
@@ -155,7 +179,7 @@ adminApi.get('/registrations', async (req, res) => {
   const owner = req.admin.role === 'owner';
   const { rows: regs } = await query('SELECT * FROM registrations ORDER BY created_at DESC LIMIT 1000');
   const { rows: students } = await query(
-    'SELECT id, registration_id, position, full_name, gender, birth_date, citizenship, fin, email, school, grade, ticket_no FROM students ORDER BY position');
+    'SELECT id, registration_id, position, full_name, gender, birth_date, citizenship, fin, email, school, grade, ticket_no, ticket_code FROM students ORDER BY position');
   const byReg = {};
   for (const s of students) {
     (byReg[s.registration_id] ||= []).push({ ...s, fin: owner ? s.fin : maskFin(s.fin) });

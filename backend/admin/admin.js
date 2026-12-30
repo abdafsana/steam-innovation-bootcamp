@@ -57,6 +57,7 @@
       if (tab === 'regs') view.innerHTML = regsTable(await api('/api/admin/registrations'));
       if (tab === 'msgs') view.innerHTML = msgsTable(await api('/api/admin/messages'));
       if (tab === 'audit') view.innerHTML = auditTable(await api('/api/admin/audit'));
+      if (tab === 'check') { view.innerHTML = checkForm(); $('#ticket-code').focus(); }
     } catch (err) { view.textContent = err.message; }
   }
 
@@ -69,11 +70,35 @@
         <td>${r.kind === 'team' ? 'Komanda: <b>' + esc(r.team_name) + '</b>' : 'Fərdi'}</td>
         <td><span class="badge ${esc(r.status)}">${esc(r.status)}</span></td>
         <td>${r.amount_azn} AZN</td>
-        <td><ol class="members">${r.members.map((m) => `<li>${m.ticket_no ? `<b style="color:#1565d8">№${String(m.ticket_no).padStart(3, '0')}</b> ` : ''}<b>${esc(m.full_name)}</b> · ${esc(m.fin)} · ${esc(m.email)}
+        <td><ol class="members">${r.members.map((m) => `<li>${m.ticket_no ? `<b style="color:#1565d8">№${String(m.ticket_no).padStart(3, '0')}</b>${m.ticket_code ? ` <code>${esc(m.ticket_code)}</code>` : ''} ` : ''}<b>${esc(m.full_name)}</b> · ${esc(m.fin)} · ${esc(m.email)}
           <div class="small">${esc(m.school)} · ${m.grade}-ci sinif${owner ? ` · <a class="link" target="_blank" rel="noopener" href="/api/admin/file/${m.id}">Sənəd</a> · <a class="link" href="/api/admin/file/${m.id}?download=1">Yüklə</a>` : ''}</div></li>`).join('')}</ol></td>
         ${owner ? `<td>${r.status !== 'cancelled' ? `<button class="link" data-cancel="${r.id}">Ləğv et</button>` : ''}</td>` : ''}
       </tr>`).join('')}</table>`;
   }
+
+  // door check: type the code printed on the ticket (e.g. K7MQ-2XPA)
+  function checkForm() {
+    return `<form id="check-form" class="card" style="max-width:520px">
+      <label>Biletdəki kod<input id="ticket-code" placeholder="XXXX-XXXX" maxlength="9" autocomplete="off" style="text-transform:uppercase;font-size:22px;letter-spacing:3px"></label>
+      <button type="submit">Yoxla</button><div id="check-result"></div></form>`;
+  }
+
+  function checkResult(r) {
+    const no = r.ticket_no ? '№' + String(r.ticket_no).padStart(3, '0') : '';
+    if (r.result === 'valid') return `<div class="check ok"><b>✓ ETİBARLIDIR · GİRİŞ OLAR</b><div>${esc(r.name)} · ${no}${r.team ? ' · ' + esc(r.team) : ''}</div></div>`;
+    if (r.result === 'cancelled') return `<div class="check bad"><b>✗ LƏĞV EDİLİB · GİRİŞ OLMAZ</b><div>${esc(r.name)} · ${no}</div><div class="small">${esc(r.reason)}</div></div>`;
+    return '<div class="check bad"><b>✗ BELƏ BİLET YOXDUR</b><div class="small">Kodu yenidən yoxlayın.</div></div>';
+  }
+
+  $('#view').addEventListener('submit', async (e) => {
+    if (e.target.id !== 'check-form') return;
+    e.preventDefault();
+    const code = $('#ticket-code').value.trim();
+    if (!code) return;
+    try { $('#check-result').innerHTML = checkResult(await api('/api/admin/ticket/' + encodeURIComponent(code))); }
+    catch (err) { $('#check-result').textContent = err.message; }
+    $('#ticket-code').select();
+  });
 
   function msgsTable(rows) {
     if (!rows.length) return '<p>Hələ mesaj yoxdur.</p>';

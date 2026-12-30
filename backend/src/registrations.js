@@ -4,11 +4,8 @@ import multer from 'multer';
 import { config } from './config.js';
 import { query, tx } from './db.js';
 import { validateRegistration, imageType } from './validate.js';
-import { sendMail, inlineHtml } from './mailer.js';
-import { ticketPng } from './ticket.js';
 import { saveFile, removeFile } from './storage.js';
-import { confirmationEmail } from './email-templates.js';
-import { hashToken, demoInboxOn } from './student-page.js';
+import { sendTicketEmail, newTicketCode, demoInboxOn } from './ticket-mail.js';
 
 
 const upload = multer({
@@ -188,33 +185,28 @@ export async function confirmPayment(paymentId, ok) {
 
     // ticket numbers follow the order in which registrations are confirmed: 001, 002, 003...
     await t.query('SELECT pg_advisory_xact_lock(424243)');
-    const { rows: [{ last }] } = await t.query('SELECT COALESCE(MAX(ticket_no), 0)::int AS last FROM students');
+    // cancelled tickets keep their numbers, so they are never handed out again
+    const { rows: [{ last }] } = await t.query(
+      'SELECT GREATEST((SELECT COALESCE(MAX(ticket_no), 0) FROM students), (SELECT COALESCE(MAX(ticket_no), 0) FROM cancelled_tickets))::int AS last');
     await t.query(
       `UPDATE students s SET ticket_no = $2 + o.n
        FROM (SELECT id, row_number() OVER (ORDER BY position) AS n FROM students WHERE registration_id = $1) o
        WHERE s.id = o.id`, [reg.rows[0].id, last]);
+    // and a unique code each, checked at the door
+    const { rows: ids } = await t.query('SELECT id FROM students WHERE registration_id = $1', [reg.rows[0].id]);
+    for (const { id } of ids) await t.query('UPDATE students SET ticket_code = $2 WHERE id = $1', [id, newTicketCode()]);
     return reg.rows[0];
   });
   if (!done) return;
   await sendConfirmation(done);
 }
 
+// everyone gets their ticket; the individual or the team leader also gets the sign-in
 async function sendConfirmation(registration) {
-  const { rows: members } = await query(
-    'SELECT id, full_name, email, ticket_no FROM students WHERE registration_id = $1 ORDER BY position', [registration.id]);
+  const { rows: members } = await query('SELECT id, email FROM students WHERE registration_id = $1 ORDER BY position', [registration.id]);
   for (const person of members) {
     try {
-      // secret link to the student's own page; only its hash is kept, so the link exists only in the email
-      const token = crypto.randomBytes(24).toString('base64url');
-      await query('UPDATE students SET page_token_hash = $2 WHERE id = $1', [person.id, hashToken(token)]);
-      const pageUrl = `${config.publicUrl}/my/${token}`;
-      const mail = confirmationEmail({ person, registration, members, pageUrl });
-      const png = ticketPng({ no: person.ticket_no, name: person.full_name, team: registration.team_name });
-      const attachments = [{ filename: `bilet-${String(person.ticket_no).padStart(3, '0')}.png`, content: png, cid: 'ticket' }];
-      const sent = await sendMail({ to: person.email, ...mail, attachments });
-      // demo inbox copy, shown to the person who paid (see /demo/mail)
-      await query('INSERT INTO demo_mails (registration_id, to_email, subject, html, sent) VALUES ($1, $2, $3, $4, $5)',
-        [registration.id, person.email, mail.subject, inlineHtml(mail.html, attachments), sent]);
+      await sendTicketEmail(person.id);
     } catch (e) {
       // the registration is already paid and saved; a ticket/email problem is only logged
       console.error(`[mail] could not prepare the email for ${person.email}: ${e.message}`);
